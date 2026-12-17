@@ -214,6 +214,13 @@
   .preview pre { margin: 6px 0 0; background: #f4f3ef; border-radius: 7px; padding: 8px 10px; overflow-x: auto; color: var(--ink); font-size: 12px; }
   .modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
 
+  /* Choix de la langue */
+  .lang { display: flex; gap: 4px; margin-left: 4px; }
+  .lang button { border: 0; background: transparent; padding: 3px; border-radius: 5px; opacity: .4; line-height: 0; }
+  .lang button:hover { opacity: .8; }
+  .lang button.on { opacity: 1; box-shadow: 0 0 0 2px var(--accent-soft); }
+  .lang svg { width: 22px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+
   /* Onglets */
   .tabs { display: flex; gap: 2px; background: #efeee9; padding: 3px; border-radius: 9px; }
   .tabs button { border: 0; background: transparent; padding: 5px 14px; border-radius: 7px; font-size: 13.5px; color: var(--muted); }
@@ -286,67 +293,68 @@
 <body>
 
 <header class="top">
-  <div class="brand">Catalogue <span>articles</span></div>
+  <div class="brand" data-i18n-html="brand">Catalogue <span>articles</span></div>
   <nav class="tabs" id="tabs">
-    <button data-view="catalogue" class="on">Catalogue</button>
-    <button data-view="liste">Liste</button>
+    <button data-view="catalogue" class="on" data-i18n="tabCatalogue">Catalogue</button>
+    <button data-view="liste" data-i18n="tabList">Liste</button>
   </nav>
   <div class="status" id="status"></div>
   <div class="spacer"></div>
   <span class="preset-chip" id="presetChip"></span>
-  <button class="btn" id="btnColumns" title="Choisir les colonnes copiées">
+  <button class="btn" id="btnColumns" data-i18n-title="btnColumnsTitle" title="Choisir les colonnes copiées">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
-    Colonnes à copier
+    <span data-i18n="btnColumns">Colonnes à copier</span>
   </button>
   <button class="btn" id="btnLoad">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-    Charger les fichiers
+    <span data-i18n="btnLoad">Charger les fichiers</span>
   </button>
+  <div class="lang" id="langSwitch">
+    <button data-lang="fr" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg></button>
+    <button data-lang="en" title="English"><svg viewBox="0 0 60 30"><clipPath id="ukc"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></button>
+  </div>
   <input type="file" id="fileInput" accept=".xml" multiple class="hidden">
 </header>
 
 <!-- Écran d'accueil (aucune donnée) -->
 <div class="welcome hidden" id="welcome">
   <div class="drop" id="drop">
-    <h1>Charger le catalogue</h1>
-    <p>Sélectionne ou glisse ici les deux exports XML du logiciel :</p>
-    <ul>
-      <li><code>Liste des articles.xml</code> (obligatoire)</li>
-      <li><code>Liste détaillée des articles.xml</code> (recommandé)</li>
-    </ul>
-    <div><button class="btn primary" id="btnLoad2">Choisir les fichiers…</button></div>
-    <p style="margin-top:18px;font-size:12.5px">Les données restent sur cet ordinateur et sont mémorisées pour la prochaine ouverture.</p>
+    <h1 data-i18n="welcomeTitle">Charger le catalogue</h1>
+    <p data-i18n="welcomeIntro">Sélectionne ou glisse ici les exports XML FTBE :</p>
+    <ul id="welcomeFiles"></ul>
+    <div><button class="btn primary" id="btnLoad2" data-i18n="welcomeBtn">Choisir les fichiers…</button></div>
+    <p style="margin-top:18px;font-size:12.5px" data-i18n="welcomeNote">Les données restent sur cet ordinateur et sont mémorisées pour la prochaine ouverture.</p>
   </div>
 </div>
 
 <!-- Application -->
 <div class="app hidden" id="app">
   <aside class="filters">
-    <div class="f-title">Catégories</div>
+    <div class="f-title" data-i18n="fCategories">Catégories</div>
     <ul class="cat-list" id="catList"></ul>
 
-    <div class="f-title">Prix HT (€)</div>
+    <div class="f-title" data-i18n="fPrice">Prix HT (€)</div>
     <div class="price-row">
       <input type="number" id="pMin" placeholder="min" min="0" step="0.01">
       <span>–</span>
       <input type="number" id="pMax" placeholder="max" min="0" step="0.01">
     </div>
 
-    <div class="f-title">Origine</div>
+    <div class="f-title" data-i18n="fOrigin">Origine</div>
     <div class="seg" id="segFab">
-      <button data-v="" class="on">Tous</button>
-      <button data-v="Fab.">Fabriqué</button>
-      <button data-v="Ach.">Acheté</button>
+      <button data-v="" class="on" data-i18n="segAll">Tous</button>
+      <button data-v="Fab." data-i18n="segFab">Fabriqué</button>
+      <button data-v="Ach." data-i18n="segAch">Acheté</button>
     </div>
 
-    <div style="margin-top:22px"><button class="btn small ghost" id="btnReset">Réinitialiser les filtres</button></div>
+    <div style="margin-top:22px"><button class="btn small ghost" id="btnReset" data-i18n="btnReset">Réinitialiser les filtres</button></div>
   </aside>
 
   <main>
     <div class="search-wrap">
       <div class="search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Rechercher un produit : nom approximatif, mot-clé ou code…" autocomplete="off" spellcheck="false">
+        <input id="q" type="search" data-i18n-ph="searchPh" placeholder="Rechercher un produit : nom approximatif, mot-clé ou code…" autocomplete="off" spellcheck="false">
         <span class="kbd">/</span>
       </div>
     </div>
@@ -355,15 +363,15 @@
       <span class="spacer"></span>
       <span id="selInfo" class="hidden">
         <button class="btn small primary" id="btnCopySel"></button>
-        <button class="btn small ghost" id="btnClearSel">Désélectionner</button>
+        <button class="btn small ghost" id="btnClearSel" data-i18n="clearSel">Désélectionner</button>
       </span>
-      <label>Trier :
+      <label><span data-i18n="sortLabel">Trier :</span>
         <select id="sort">
-          <option value="score">Pertinence</option>
-          <option value="libelle">Nom (A→Z)</option>
-          <option value="prixAsc">Prix croissant</option>
-          <option value="prixDesc">Prix décroissant</option>
-          <option value="code">Code</option>
+          <option value="score" data-i18n="sortScore">Pertinence</option>
+          <option value="libelle" data-i18n="sortName">Nom (A→Z)</option>
+          <option value="prixAsc" data-i18n="sortPriceAsc">Prix croissant</option>
+          <option value="prixDesc" data-i18n="sortPriceDesc">Prix décroissant</option>
+          <option value="code" data-i18n="sortCode">Code</option>
         </select>
       </label>
     </div>
@@ -374,16 +382,16 @@
 <!-- Vue Liste : correspondance d'une liste de noms approximatifs -->
 <div class="listview hidden" id="listView">
   <section class="lv-input">
-    <h2>Liste de produits</h2>
-    <p>Un produit par ligne, avec un nom approximatif. Tu peux coller directement une colonne copiée depuis Excel.</p>
+    <h2 data-i18n="lvTitle">Liste de produits</h2>
+    <p data-i18n="lvIntro">Un produit par ligne, avec un nom approximatif. Tu peux coller directement une colonne copiée depuis Excel.</p>
     <textarea id="lvText" spellcheck="false" placeholder="pain aux fruits&#10;baguette tradi&#10;champagne deutz&#10;seau a glace…"></textarea>
-    <div class="lv-foot"><span id="lvLines"></span><button class="btn small ghost" id="lvClear">Vider la liste</button></div>
+    <div class="lv-foot"><span id="lvLines"></span><button class="btn small ghost" id="lvClear" data-i18n="lvClear">Vider la liste</button></div>
   </section>
   <section class="lv-results">
     <div class="toolbar lv-toolbar">
       <span id="lvCount"></span>
       <span class="spacer"></span>
-      <button class="btn small primary" id="lvCopyAll">Copier tout</button>
+      <button class="btn small primary" id="lvCopyAll" data-i18n="lvCopyAll">Copier tout</button>
     </div>
     <div class="lv-list" id="lvList"></div>
   </section>
@@ -397,34 +405,34 @@
 <div class="modal-bg hidden" id="modalBg">
   <div class="modal">
     <div class="modal-head">
-      <h2>Colonnes à copier</h2>
-      <p>Choisis les informations copiées par le bouton « Copier » et leur ordre (glisser-déposer). Elles se collent dans Excel une par cellule, sur la même ligne.</p>
+      <h2 data-i18n="btnColumns">Colonnes à copier</h2>
+      <p data-i18n="modalIntro">Choisis les informations copiées par le bouton « Copier » et leur ordre (glisser-déposer). Elles se collent dans Excel une par cellule, sur la même ligne.</p>
     </div>
     <div class="modal-body">
       <div class="preset-bar">
-        <span>Modèle :</span>
+        <span data-i18n="presetLabel">Modèle :</span>
         <select id="presetSel"></select>
-        <button class="btn small" id="btnPresetNew">Enregistrer sous…</button>
-        <button class="btn small ghost" id="btnPresetDel">Supprimer</button>
+        <button class="btn small" id="btnPresetNew" data-i18n="presetNew">Enregistrer sous…</button>
+        <button class="btn small ghost" id="btnPresetDel" data-i18n="presetDel">Supprimer</button>
       </div>
       <div class="cols">
-        <div class="col-box"><h3>Copiées (dans l'ordre)</h3><div id="colChosen"></div></div>
-        <div class="col-box"><h3>Disponibles (cliquer pour ajouter)</h3><div id="colAvail"></div></div>
+        <div class="col-box"><h3 data-i18n="colChosen">Copiées (dans l'ordre)</h3><div id="colChosen"></div></div>
+        <div class="col-box"><h3 data-i18n="colAvail">Disponibles (cliquer pour ajouter)</h3><div id="colAvail"></div></div>
       </div>
       <div class="opts">
-        <label>Format du prix :
+        <label><span data-i18n="priceFormat">Format du prix :</span>
           <select id="optPrice">
             <option value="comma">4,40</option>
             <option value="euro">4,40 €</option>
             <option value="dot">4.40</option>
           </select>
         </label>
-        <label><input type="checkbox" id="optHeader"> Ajouter une ligne d'en-tête (copie de plusieurs produits)</label>
+        <label><input type="checkbox" id="optHeader"> <span data-i18n="optHeader">Ajouter une ligne d'en-tête (copie de plusieurs produits)</span></label>
       </div>
-      <div class="preview">Aperçu :<pre id="preview"></pre></div>
+      <div class="preview"><span data-i18n="preview">Aperçu :</span><pre id="preview"></pre></div>
     </div>
     <div class="modal-foot">
-      <button class="btn primary" id="btnModalClose">Terminé</button>
+      <button class="btn primary" id="btnModalClose" data-i18n="done">Terminé</button>
     </div>
   </div>
 </div>
@@ -432,9 +440,31 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===================== LECTURE DES EXPORTS XML ===================== */
-/* PARSER-START */
-const Parser = (() => {
+/* ===================== LECTEURS DE CATALOGUE =====================
+   Chaque lecteur sait reconnaître et lire un format d'export, et produit une liste
+   de produits au FORMAT COMMUN ci-dessous. Le reste de l'application (recherche,
+   liste, copie) ne connaît que ce format : pour accepter un nouveau format, il suffit
+   d'écrire un lecteur et de l'ajouter à READERS.
+
+   Format commun d'un produit (champs texte, '' si absent) :
+     code, codeNum (identifiant numérique unique), libelle, descriptif, note,
+     prix (nombre ou null), unite, famille, sousFamille, infoMateriel,
+     fabAch ('Fab.' | 'Ach.' | ''), jetable, familleGestion, photo
+
+   Interface d'un lecteur :
+     id, name, encoding (pour décoder les fichiers)
+     files : [{ role, label, required, detect(texte) -> bool }]
+     parse({ role: texte, ... }) -> produits
+*/
+/* READERS-START */
+// Forme simplifiée d'un texte pour les comparaisons : minuscules, sans accents ni ponctuation
+const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/* --- Lecteur FTBE : rapports « Liste des articles » et « Liste détaillée des articles » ---
+   Ces exports n'ont pas de structure par produit : c'est une suite de <TEXT> et <IMAGE>
+   dans l'ordre de la mise en page du rapport. */
+const FtbeReader = (() => {
   const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
   const unescape = s => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
     if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
@@ -442,9 +472,6 @@ const Parser = (() => {
   });
   // Certains textes sont échappés deux fois (&amp;amp;)
   const clean = s => unescape(unescape(s)).replace(/[\s\u00a0]+/g, ' ').trim();
-  const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
-
   function tokens(xml, withImages) {
     const re = withImages ? /<(TEXT|IMAGE)>([\s\S]*?)<\/\1>/g : /<(TEXT)>([\s\S]*?)<\/\1>/g;
     const out = [];
@@ -599,15 +626,162 @@ const Parser = (() => {
     return products;
   }
 
-  function detect(text) {
-    if (text.includes('LibelleArt')) return 'detail';
-    if (text.includes('Prix Vente HT')) return 'catalogue';
-    return null;
-  }
-
-  return { parseDetail, parseCatalogue, detect, fold };
+  return {
+    id: 'ftbe',
+    name: 'FTBE',
+    encoding: 'windows-1252',
+    files: [
+      { role: 'catalogue', label: 'Liste des articles.xml', required: true, detect: t => t.includes('Prix Vente HT') },
+      { role: 'detail', label: 'Liste détaillée des articles.xml', required: false, detect: t => t.includes('LibelleArt') },
+    ],
+    parse(texts) {
+      const detail = texts.detail ? parseDetail(texts.detail) : null;
+      return parseCatalogue(texts.catalogue, detail);
+    },
+  };
 })();
-/* PARSER-END */
+
+const READERS = [FtbeReader];
+
+const PRODUCT_FIELDS = ['code', 'libelle', 'descriptif', 'note', 'unite', 'famille', 'sousFamille',
+  'infoMateriel', 'fabAch', 'jetable', 'familleGestion', 'photo'];
+// Garantit le format commun quel que soit le lecteur
+function normalizeProducts(list) {
+  return list.map((p, i) => {
+    const o = { id: i };
+    for (const k of PRODUCT_FIELDS) o[k] = p[k] == null ? '' : String(p[k]);
+    o.prix = typeof p.prix === 'number' && !isNaN(p.prix) ? p.prix : null;
+    o.codeNum = Number.isFinite(p.codeNum) ? p.codeNum : (parseInt(o.code, 10) || i + 1);
+    return o;
+  });
+}
+
+/* Associe les fichiers à un lecteur. Retourne { reader, texts, missing } ou { error, reader? } */
+async function readFiles(files) {
+  const buffers = await Promise.all(files.map(f => f.arrayBuffer()));
+  let partial = null;
+  for (const reader of READERS) {
+    const dec = new TextDecoder(reader.encoding || 'utf-8');
+    const texts = {};
+    for (const b of buffers) {
+      const text = dec.decode(b);
+      const def = reader.files.find(d => !texts[d.role] && d.detect(text));
+      if (def) texts[def.role] = text;
+    }
+    if (!Object.keys(texts).length) continue;
+    const missingReq = reader.files.filter(d => d.required && !texts[d.role]);
+    if (missingReq.length) { partial = partial || { error: 'missing', reader, missing: missingReq }; continue; }
+    return { reader, texts, missing: reader.files.filter(d => !texts[d.role]) };
+  }
+  return partial || { error: 'unknown' };
+}
+/* READERS-END */
+
+/* ===================== LANGUES DE L'INTERFACE =====================
+   Seule l'interface est traduite : les données du catalogue restent telles qu'exportées. */
+const plFr = (n, one, many) => n > 1 ? many : one;
+const plEn = (n, one, many) => n === 1 ? one : many;
+const I18N = {
+  fr: {
+    brand: 'Catalogue <span>articles</span>',
+    tabCatalogue: 'Catalogue', tabList: 'Liste',
+    btnColumns: 'Colonnes à copier', btnColumnsTitle: 'Choisir les colonnes copiées', btnLoad: 'Charger les fichiers',
+    welcomeTitle: 'Charger le catalogue', welcomeIntro: 'Sélectionne ou glisse ici les exports XML FTBE :',
+    welcomeBtn: 'Choisir les fichiers…', welcomeNote: 'Les données restent sur cet ordinateur et sont mémorisées pour la prochaine ouverture.',
+    required: 'obligatoire', recommended: 'recommandé',
+    fCategories: 'Catégories', fPrice: 'Prix HT (€)', fOrigin: 'Origine',
+    segAll: 'Tous', segFab: 'Fabriqué', segAch: 'Acheté', btnReset: 'Réinitialiser les filtres',
+    searchPh: 'Rechercher un produit : nom approximatif, mot-clé ou code…',
+    clearSel: 'Désélectionner', sortLabel: 'Trier :', sortScore: 'Pertinence', sortName: 'Nom (A→Z)',
+    sortPriceAsc: 'Prix croissant', sortPriceDesc: 'Prix décroissant', sortCode: 'Code',
+    lvTitle: 'Liste de produits', lvIntro: 'Un produit par ligne, avec un nom approximatif. Tu peux coller directement une colonne copiée depuis Excel.',
+    lvClear: 'Vider la liste', lvCopyAll: 'Copier tout',
+    modalIntro: 'Choisis les informations copiées par le bouton « Copier » et leur ordre (glisser-déposer). Elles se collent dans Excel une par cellule, sur la même ligne.',
+    presetLabel: 'Modèle :', presetNew: 'Enregistrer sous…', presetDel: 'Supprimer',
+    colChosen: "Copiées (dans l'ordre)", colAvail: 'Disponibles (cliquer pour ajouter)',
+    priceFormat: 'Format du prix :', optHeader: "Ajouter une ligne d'en-tête (copie de plusieurs produits)", preview: 'Aperçu :', done: 'Terminé',
+    status: (n, d, h) => `${n} produits · chargé le ${d} à ${h}`, statusMissing: f => ` · manquant : ${f}`, copyChip: 'Copie :', quote: q => `« ${q} »`,
+    allCats: 'Toutes', noCat: '(Sans catégorie)', otherSub: '(Autre)',
+    results: n => plFr(n, 'résultat', 'résultats'),
+    noMatch: q => `Aucun produit ne correspond${q ? ` à « ${q} »` : ''}.`,
+    selectAll: 'Tout sélectionner (résultats affichés)', thProduct: 'Produit', thCode: 'Code', thPrice: 'Prix HT', thUnit: 'Unité', thCat: 'Catégorie',
+    copy: 'Copier', copyExcel: 'Copier pour Excel', copied: '✓ Copié',
+    more: n => `Afficher plus (${n} restants)`, copySel: n => `Copier la sélection (${n})`,
+    toastMany: n => `${n} produits copiés, colle dans Excel (Ctrl+V)`, toastOne: l => `Copié : ${l}`, copyFailed: 'La copie a échoué',
+    exclVat: 'HT', close: 'Fermer', fieldCopied: l => `${l} copié`,
+    moveUp: 'Monter', moveDown: 'Descendre', remove: 'Retirer', noColumns: 'Aucune colonne', emptyVal: '(vide)', sample: 'Exemple',
+    promptPreset: 'Nom du modèle (ex. Devis, Complet…) :', confirmDelPreset: n => `Supprimer le modèle « ${n} » ?`,
+    loadMissing: f => `Il manque ${f} : sélectionne les fichiers ensemble (Ctrl + clic).`,
+    loadUnknown: f => `Fichier non reconnu. Choisis ${f}.`,
+    reading: 'Lecture du catalogue…', storeFail: 'Attention : le catalogue ne pourra pas être mémorisé dans ce navigateur',
+    loaded: n => `${n} produits chargés`,
+    tagManual: 'Choisi', tagCheck: 'À vérifier', tagNone: 'Introuvable',
+    lvNoResult: 'Aucun résultat', lvReset: '↺ Revenir au choix automatique', lvEmptyLine: 'ligne vide', lvNotFound: 'Aucun produit trouvé',
+    lvHide: '▴ Masquer', lvOthers: '▾ Autres correspondances', lvSearch: '▾ Chercher le produit', lvAltPh: 'Chercher un autre produit…',
+    lvProducts: n => `${n} ${plFr(n, 'produit', 'produits')}`,
+    lvLines: n => plFr(n, 'ligne', 'lignes'), lvOk: n => `${n} ${plFr(n, 'sûr', 'sûrs')}`,
+    lvCheck: n => `${n} à vérifier`, lvNone: n => `${n} ${plFr(n, 'introuvable', 'introuvables')}`,
+    lvEmptyState: "Écris ou colle une liste de produits à gauche,<br>un par ligne. Les correspondances s'affichent ici.",
+    lvConfirmClear: 'Vider la liste ?',
+    lvCopied: (n, m) => `${n} lignes copiées${m ? ` (dont ${m} ${plFr(m, 'vide', 'vides')})` : ''}, colle dans Excel (Ctrl+V)`,
+    f_libelle: 'Libellé', f_code: 'Code', f_prix: 'Prix HT', f_unite: 'Unité', f_descriptif: 'Descriptif', f_note: 'Note',
+    f_famille: 'Catégorie', f_sousFamille: 'Sous-catégorie', f_infoMateriel: 'Info matériel', f_fabAch: 'Fabriqué / Acheté',
+    f_jetable: 'Jetable', f_familleGestion: 'Famille (gestion)',
+  },
+  en: {
+    brand: 'Product <span>catalogue</span>',
+    tabCatalogue: 'Catalogue', tabList: 'List',
+    btnColumns: 'Columns to copy', btnColumnsTitle: 'Choose the copied columns', btnLoad: 'Load files',
+    welcomeTitle: 'Load the catalogue', welcomeIntro: 'Select or drop the FTBE XML exports here:',
+    welcomeBtn: 'Choose files…', welcomeNote: 'Data stays on this computer and is remembered for next time.',
+    required: 'required', recommended: 'recommended',
+    fCategories: 'Categories', fPrice: 'Price excl. VAT (€)', fOrigin: 'Origin',
+    segAll: 'All', segFab: 'Made', segAch: 'Purchased', btnReset: 'Reset filters',
+    searchPh: 'Search a product: approximate name, keyword or code…',
+    clearSel: 'Clear selection', sortLabel: 'Sort:', sortScore: 'Relevance', sortName: 'Name (A→Z)',
+    sortPriceAsc: 'Price: low to high', sortPriceDesc: 'Price: high to low', sortCode: 'Code',
+    lvTitle: 'Product list', lvIntro: 'One product per line, approximate name. You can paste a column copied from Excel directly.',
+    lvClear: 'Clear list', lvCopyAll: 'Copy all',
+    modalIntro: 'Choose what the "Copy" button copies and in which order (drag and drop). Fields are pasted into Excel one per cell, on the same row.',
+    presetLabel: 'Preset:', presetNew: 'Save as…', presetDel: 'Delete',
+    colChosen: 'Copied (in order)', colAvail: 'Available (click to add)',
+    priceFormat: 'Price format:', optHeader: 'Add a header row (when copying several products)', preview: 'Preview:', done: 'Done',
+    status: (n, d, h) => `${n} products · loaded on ${d} at ${h}`, statusMissing: f => ` · missing: ${f}`, copyChip: 'Copy:', quote: q => `"${q}"`,
+    allCats: 'All', noCat: '(No category)', otherSub: '(Other)',
+    results: n => plEn(n, 'result', 'results'),
+    noMatch: q => `No product matches${q ? ` "${q}"` : ''}.`,
+    selectAll: 'Select all (shown results)', thProduct: 'Product', thCode: 'Code', thPrice: 'Price excl. VAT', thUnit: 'Unit', thCat: 'Category',
+    copy: 'Copy', copyExcel: 'Copy for Excel', copied: '✓ Copied',
+    more: n => `Show more (${n} left)`, copySel: n => `Copy selection (${n})`,
+    toastMany: n => `${n} products copied, paste into Excel (Ctrl+V)`, toastOne: l => `Copied: ${l}`, copyFailed: 'Copy failed',
+    exclVat: 'excl. VAT', close: 'Close', fieldCopied: l => `${l} copied`,
+    moveUp: 'Move up', moveDown: 'Move down', remove: 'Remove', noColumns: 'No columns', emptyVal: '(empty)', sample: 'Example',
+    promptPreset: 'Preset name (e.g. Quote, Full…):', confirmDelPreset: n => `Delete preset "${n}"?`,
+    loadMissing: f => `Missing ${f}: select the files together (Ctrl + click).`,
+    loadUnknown: f => `Unrecognised file. Choose ${f}.`,
+    reading: 'Reading catalogue…', storeFail: 'Warning: the catalogue cannot be remembered in this browser',
+    loaded: n => `${n} products loaded`,
+    tagManual: 'Chosen', tagCheck: 'To check', tagNone: 'Not found',
+    lvNoResult: 'No results', lvReset: '↺ Back to automatic match', lvEmptyLine: 'empty line', lvNotFound: 'No product found',
+    lvHide: '▴ Hide', lvOthers: '▾ Other matches', lvSearch: '▾ Search for the product', lvAltPh: 'Search another product…',
+    lvProducts: n => `${n} ${plEn(n, 'product', 'products')}`,
+    lvLines: n => plEn(n, 'line', 'lines'), lvOk: n => `${n} sure`,
+    lvCheck: n => `${n} to check`, lvNone: n => `${n} not found`,
+    lvEmptyState: 'Type or paste a list of products on the left,<br>one per line. Matches show up here.',
+    lvConfirmClear: 'Clear the list?',
+    lvCopied: (n, m) => `${n} rows copied${m ? ` (${m} empty)` : ''}, paste into Excel (Ctrl+V)`,
+    f_libelle: 'Name', f_code: 'Code', f_prix: 'Price excl. VAT', f_unite: 'Unit', f_descriptif: 'Description', f_note: 'Note',
+    f_famille: 'Category', f_sousFamille: 'Subcategory', f_infoMateriel: 'Equipment info', f_fabAch: 'Made / Purchased',
+    f_jetable: 'Disposable', f_familleGestion: 'Family (management)',
+  },
+};
+let lang = localStorage.getItem('catalogue-lang') === 'en' ? 'en' : 'fr';
+const LOC = () => (lang === 'en' ? 'en-GB' : 'fr-FR');
+function t(key, ...args) {
+  const v = I18N[lang][key] ?? I18N.fr[key];
+  return typeof v === 'function' ? v(...args) : (v ?? key);
+}
+const N = n => n.toLocaleString(LOC());
 
 /* ===================== STOCKAGE LOCAL ===================== */
 // Certains navigateurs bloquent le stockage pour les fichiers locaux : on ne l'attend jamais indéfiniment
@@ -641,20 +815,9 @@ const Store = {
 };
 
 /* ===================== CHAMPS & RÉGLAGES DE COPIE ===================== */
-const FIELDS = [
-  { key: 'libelle', label: 'Libellé' },
-  { key: 'code', label: 'Code' },
-  { key: 'prix', label: 'Prix HT', price: true },
-  { key: 'unite', label: 'Unité' },
-  { key: 'descriptif', label: 'Descriptif' },
-  { key: 'note', label: 'Note' },
-  { key: 'famille', label: 'Catégorie' },
-  { key: 'sousFamille', label: 'Sous-catégorie' },
-  { key: 'infoMateriel', label: 'Info matériel' },
-  { key: 'fabAch', label: 'Fabriqué / Acheté' },
-  { key: 'jetable', label: 'Jetable' },
-  { key: 'familleGestion', label: 'Famille (gestion)' },
-];
+const FIELDS = ['libelle', 'code', 'prix', 'unite', 'descriptif', 'note', 'famille', 'sousFamille',
+  'infoMateriel', 'fabAch', 'jetable', 'familleGestion']
+  .map(key => ({ key, price: key === 'prix', get label() { return t('f_' + key); } }));
 const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
 
 const DEFAULT_SETTINGS = {
@@ -682,7 +845,7 @@ const fmtPrice = (v, mode) => {
   if (mode === 'euro') return s + ' €';
   return s;
 };
-const displayPrice = v => v == null ? '' : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' €';
+const displayPrice = v => v == null ? '' : v.toLocaleString(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' €';
 
 function cellValue(p, key, pr) {
   if (FIELD[key].price) return fmtPrice(p[key], pr.price);
@@ -753,16 +916,16 @@ function tokScore(q, toks, fuzzy) {
 
 function buildIndex(products) {
   for (const p of products) {
-    const lf = Parser.fold(p.libelle);
+    const lf = fold(p.libelle);
     p._lf = lf;
     p._lt = [...new Set(lf.split(' ').filter(Boolean))];
-    p._dt = [...new Set(Parser.fold(p.descriptif + ' ' + p.note + ' ' + p.sousFamille + ' ' + p.famille).split(' ').filter(w => w.length > 1))];
+    p._dt = [...new Set(fold(p.descriptif + ' ' + p.note + ' ' + p.sousFamille + ' ' + p.famille).split(' ').filter(w => w.length > 1))];
     p._code = String(p.codeNum);
   }
 }
 
 function search(products, query) {
-  const qf = Parser.fold(query);
+  const qf = fold(query);
   if (!qf) return null;
   let q = qf.split(' ').filter(Boolean);
   const content = q.filter(w => !STOP.has(w));
@@ -793,7 +956,7 @@ function search(products, query) {
 }
 
 /* ===================== ÉTAT & AFFICHAGE ===================== */
-let DATA = null; // { products, loadedAt, sources }
+let DATA = null; // { products, loadedAt, reader, missing }
 const state = { query: '', famille: '', sous: '', pMin: null, pMax: null, fab: '', sort: 'score', limit: 150, cursor: -1 };
 const selection = new Set();
 let current = [];
@@ -808,11 +971,11 @@ function toast(msg) {
 }
 
 function highlight(text, query) {
-  const words = Parser.fold(query).split(' ').filter(w => w.length >= 2 && !STOP.has(w));
+  const words = fold(query).split(' ').filter(w => w.length >= 2 && !STOP.has(w));
   if (!words.length) return esc(text);
   // On découpe le texte en mots et on surligne ceux qui correspondent (même approximativement) à un mot cherché
   return text.split(/(\s+)/).map(part => {
-    const f = Parser.fold(part);
+    const f = fold(part);
     return f && words.some(w => tokScore(w, f.split(' '), true) > 0) ? '<mark>' + esc(part) + '</mark>' : esc(part);
   }).join('');
 }
@@ -820,29 +983,32 @@ function highlight(text, query) {
 function renderStatus() {
   if (!DATA) { $('status').textContent = ''; return; }
   const d = new Date(DATA.loadedAt);
-  $('status').textContent = `${DATA.products.length.toLocaleString('fr-FR')} produits · chargé le ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` + (DATA.sources.detail ? '' : ' · liste détaillée manquante');
-  $('presetChip').innerHTML = `Copie : <b>${esc(settings.active)}</b>`;
+  $('status').textContent = t('status', N(DATA.products.length), d.toLocaleDateString(LOC()), d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }))
+    + ((DATA.missing || []).length ? t('statusMissing', DATA.missing.join(', ')) : '');
+  $('presetChip').innerHTML = `${t('copyChip')} <b>${esc(settings.active)}</b>`;
 }
 
+const NOCAT = '\u0000nocat', OTHER = '\u0000other';
+const catLabel = c => c === NOCAT ? t('noCat') : c === OTHER ? t('otherSub') : c;
 function renderCats() {
   const counts = new Map();
   for (const p of DATA.products) {
-    const f = p.famille || '(Sans catégorie)';
+    const f = p.famille || NOCAT;
     if (!counts.has(f)) counts.set(f, { n: 0, subs: new Map() });
     const c = counts.get(f); c.n++;
-    const s = p.sousFamille || '(Autre)';
+    const s = p.sousFamille || OTHER;
     c.subs.set(s, (c.subs.get(s) || 0) + 1);
   }
   const fams = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
-  let html = `<li><div class="cat-item ${state.famille ? '' : 'active'}" data-f=""><span>Toutes</span><span class="n">${DATA.products.length}</span></div></li>`;
+  let html = `<li><div class="cat-item ${state.famille ? '' : 'active'}" data-f=""><span>${t('allCats')}</span><span class="n">${DATA.products.length}</span></div></li>`;
   for (const f of fams) {
     const c = counts.get(f);
     const open = state.famille === f;
-    html += `<li><div class="cat-item ${open && !state.sous ? 'active' : ''}" data-f="${esc(f)}"><span>${esc(f)}</span><span class="n">${c.n}</span></div>`;
+    html += `<li><div class="cat-item ${open && !state.sous ? 'active' : ''}" data-f="${esc(f)}"><span>${esc(catLabel(f))}</span><span class="n">${c.n}</span></div>`;
     if (open && c.subs.size > 1) {
       html += '<ul class="cat-list cat-sub">';
       for (const [s, n] of [...c.subs].sort((a, b) => a[0].localeCompare(b[0], 'fr', { sensitivity: 'base' })))
-        html += `<li><div class="cat-item ${state.sous === s ? 'active' : ''}" data-f="${esc(f)}" data-s="${esc(s)}"><span>${esc(s)}</span><span class="n">${n}</span></div></li>`;
+        html += `<li><div class="cat-item ${state.sous === s ? 'active' : ''}" data-f="${esc(f)}" data-s="${esc(s)}"><span>${esc(catLabel(s))}</span><span class="n">${n}</span></div></li>`;
       html += '</ul>';
     }
     html += '</li>';
@@ -854,8 +1020,8 @@ function compute() {
   const found = search(DATA.products, state.query);
   let list = found ? found : DATA.products.map(p => ({ p, score: 0 }));
   list = list.filter(({ p }) => {
-    if (state.famille && (p.famille || '(Sans catégorie)') !== state.famille) return false;
-    if (state.sous && (p.sousFamille || '(Autre)') !== state.sous) return false;
+    if (state.famille && (p.famille || NOCAT) !== state.famille) return false;
+    if (state.sous && (p.sousFamille || OTHER) !== state.sous) return false;
     if (state.pMin != null && !(p.prix >= state.pMin)) return false;
     if (state.pMax != null && !(p.prix <= state.pMax)) return false;
     if (state.fab && p.fabAch !== state.fab) return false;
@@ -876,21 +1042,22 @@ function render() {
   renderList();
 }
 
+const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 function renderList() {
   const n = current.length;
-  $('count').innerHTML = `<b>${n.toLocaleString('fr-FR')}</b> résultat${n > 1 ? 's' : ''}`;
+  $('count').innerHTML = `<b>${N(n)}</b> ${t('results', n)}`;
   if (!n) {
-    $('results').innerHTML = `<div class="empty">Aucun produit ne correspond${state.query ? ` à « ${esc(state.query)} »` : ''}.</div>`;
+    $('results').innerHTML = `<div class="empty">${esc(t('noMatch', state.query))}</div>`;
     return;
   }
   const shown = current.slice(0, state.limit);
   let html = `<table class="list"><thead><tr>
-    <th class="c-check"><input type="checkbox" id="checkAll" title="Tout sélectionner (résultats affichés)"></th>
-    <th class="sortable" data-sort="libelle">Produit</th>
-    <th class="c-code sortable" data-sort="code">Code</th>
-    <th class="c-prix sortable" data-sort="prix">Prix HT</th>
-    <th class="c-unite">Unité</th>
-    <th class="c-cat">Catégorie</th>
+    <th class="c-check"><input type="checkbox" id="checkAll" title="${t('selectAll')}"></th>
+    <th class="sortable" data-sort="libelle">${t('thProduct')}</th>
+    <th class="c-code sortable" data-sort="code">${t('thCode')}</th>
+    <th class="c-prix sortable" data-sort="prix">${t('thPrice')}</th>
+    <th class="c-unite">${t('thUnit')}</th>
+    <th class="c-cat">${t('thCat')}</th>
     <th class="c-act"></th></tr></thead><tbody>`;
   shown.forEach((p, idx) => {
     const sel = selection.has(p.id);
@@ -901,12 +1068,11 @@ function renderList() {
       <td class="c-prix">${esc(displayPrice(p.prix))}</td>
       <td class="c-unite">${esc(p.unite)}</td>
       <td class="c-cat">${esc(p.famille)}${p.sousFamille ? `<br>${esc(p.sousFamille)}` : ''}</td>
-      <td class="c-act"><button class="copy-btn" data-copy="${p.id}" title="Copier pour Excel">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button></td>
+      <td class="c-act"><button class="copy-btn" data-copy="${p.id}" title="${t('copyExcel')}">${COPY_ICON}${t('copy')}</button></td>
     </tr>`;
   });
   html += '</tbody></table>';
-  if (n > state.limit) html += `<div class="more"><button class="btn" id="btnMore">Afficher plus (${(n - state.limit).toLocaleString('fr-FR')} restants)</button></div>`;
+  if (n > state.limit) html += `<div class="more"><button class="btn" id="btnMore">${t('more', N(n - state.limit))}</button></div>`;
   $('results').innerHTML = html;
   const all = $('checkAll');
   all.checked = shown.length > 0 && shown.every(p => selection.has(p.id));
@@ -916,21 +1082,21 @@ function renderList() {
 function renderSel() {
   const n = selection.size;
   $('selInfo').classList.toggle('hidden', n === 0);
-  $('btnCopySel').textContent = `Copier la sélection (${n})`;
+  $('btnCopySel').textContent = t('copySel', n);
 }
 
 function flash(btn) {
   if (!btn) return;
   const old = btn.innerHTML;
-  btn.classList.add('done'); btn.innerHTML = '✓ Copié';
+  btn.classList.add('done'); btn.innerHTML = t('copied');
   setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = old; }, 1100);
 }
 
 async function copyProducts(list, btn) {
   if (!list.length) return;
   const ok = await copyText(rowsToTSV(list));
-  if (ok) { flash(btn); toast(list.length > 1 ? `${list.length} produits copiés, colle dans Excel (Ctrl+V)` : `Copié : ${list[0].libelle}`); }
-  else toast('La copie a échoué');
+  if (ok) { flash(btn); toast(list.length > 1 ? t('toastMany', list.length) : t('toastOne', list[0].libelle)); }
+  else toast(t('copyFailed'));
 }
 
 /* ===================== FICHE DÉTAIL ===================== */
@@ -940,18 +1106,18 @@ function openDrawer(p) {
   const rows = FIELDS.filter(f => !['libelle', 'prix'].includes(f.key)).map(f => {
     const v = f.price ? displayPrice(p[f.key]) : p[f.key];
     return `<div class="kv"><div class="k">${esc(f.label)}</div><div class="v ${v ? '' : 'empty-v'}">${v ? esc(v) : '—'}</div>
-      ${v ? `<button class="icon-btn" data-copyval="${esc(f.key)}" title="Copier"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>` : '<span></span>'}</div>`;
+      ${v ? `<button class="icon-btn" data-copyval="${esc(f.key)}" title="${t('copy')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>` : '<span></span>'}</div>`;
   }).join('');
   $('drawer').innerHTML = `
     <div class="drawer-head">
       <div class="cat">${esc([p.famille, p.sousFamille].filter(Boolean).join(' › '))}</div>
       <h2>${esc(p.libelle)}</h2>
-      <div class="price">${esc(displayPrice(p.prix))} <small>HT${p.unite ? ' / ' + esc(p.unite) : ''}</small></div>
+      <div class="price">${esc(displayPrice(p.prix))} <small>${t('exclVat')}${p.unite ? ' / ' + esc(p.unite) : ''}</small></div>
     </div>
     <div class="drawer-body">${rows}</div>
     <div class="drawer-foot">
-      <button class="btn" id="drawerClose">Fermer</button>
-      <button class="btn primary" id="drawerCopy">Copier pour Excel</button>
+      <button class="btn" id="drawerClose">${t('close')}</button>
+      <button class="btn primary" id="drawerCopy">${t('copyExcel')}</button>
     </div>`;
   $('drawer').classList.remove('hidden');
   $('drawerBg').classList.remove('hidden');
@@ -968,14 +1134,14 @@ $('drawer').addEventListener('click', async e => {
   if (b) {
     const k = b.dataset.copyval;
     const v = FIELD[k].price ? fmtPrice(drawerProduct[k], preset().price) : drawerProduct[k];
-    if (await copyText(String(v))) toast(`${FIELD[k].label} copié`);
+    if (await copyText(String(v))) toast(t('fieldCopied', FIELD[k].label));
   }
 });
 $('drawerBg').addEventListener('click', closeDrawer);
 
 /* ===================== FENÊTRE COLONNES ===================== */
 function sampleProduct() {
-  return current[0] || (DATA && DATA.products[0]) || { libelle: 'Exemple', code: '01234', prix: 4.4, unite: 'unite' };
+  return current[0] || (DATA && DATA.products[0]) || { libelle: t('sample'), code: '01234', prix: 4.4, unite: 'unite' };
 }
 function renderModal() {
   const pr = preset();
@@ -984,17 +1150,17 @@ function renderModal() {
   $('colChosen').innerHTML = pr.cols.map((k, i) => `
     <div class="col-item" draggable="true" data-k="${k}">
       <span class="grip">⋮⋮</span><span class="num">${i + 1}</span><span class="name">${esc(FIELD[k].label)}</span>
-      <button class="icon-btn" data-act="up" title="Monter">↑</button>
-      <button class="icon-btn" data-act="down" title="Descendre">↓</button>
-      <button class="icon-btn" data-act="rm" title="Retirer">✕</button>
-    </div>`).join('') || '<div class="empty" style="padding:30px 10px">Aucune colonne</div>';
+      <button class="icon-btn" data-act="up" title="${t('moveUp')}">↑</button>
+      <button class="icon-btn" data-act="down" title="${t('moveDown')}">↓</button>
+      <button class="icon-btn" data-act="rm" title="${t('remove')}">✕</button>
+    </div>`).join('') || `<div class="empty" style="padding:30px 10px">${t('noColumns')}</div>`;
   $('colAvail').innerHTML = FIELDS.filter(f => !pr.cols.includes(f.key)).map(f =>
     `<div class="col-item avail" data-k="${f.key}"><span class="name">+ ${esc(f.label)}</span></div>`).join('');
   $('optPrice').value = pr.price;
   $('optHeader').checked = pr.header;
   const s = sampleProduct();
   $('preview').textContent = pr.cols.length
-    ? (pr.header ? pr.cols.map(k => FIELD[k].label).join('  →  ') + '\n' : '') + pr.cols.map(k => cellValue(s, k, pr) || '(vide)').join('  →  ')
+    ? (pr.header ? pr.cols.map(k => FIELD[k].label).join('  →  ') + '\n' : '') + pr.cols.map(k => cellValue(s, k, pr) || t('emptyVal')).join('  →  ')
     : '—';
   saveSettings(); renderStatus();
 }
@@ -1006,14 +1172,14 @@ $('btnModalClose').addEventListener('click', closeModal);
 $('modalBg').addEventListener('click', e => { if (e.target === $('modalBg')) closeModal(); });
 $('presetSel').addEventListener('change', e => { settings.active = e.target.value; renderModal(); });
 $('btnPresetNew').addEventListener('click', () => {
-  const name = (prompt('Nom du modèle (ex. Devis, Complet…) :', '') || '').trim();
+  const name = (prompt(t('promptPreset'), '') || '').trim();
   if (!name) return;
   settings.presets[name] = structuredClone(preset());
   settings.active = name; renderModal();
 });
 $('btnPresetDel').addEventListener('click', () => {
   if (Object.keys(settings.presets).length <= 1) return;
-  if (!confirm(`Supprimer le modèle « ${settings.active} » ?`)) return;
+  if (!confirm(t('confirmDelPreset', settings.active))) return;
   delete settings.presets[settings.active];
   settings.active = Object.keys(settings.presets)[0]; renderModal();
 });
@@ -1058,30 +1224,20 @@ $('colChosen').addEventListener('drop', e => {
 
 /* ===================== CHARGEMENT DES FICHIERS ===================== */
 async function loadFiles(files) {
-  let catText = null, detText = null;
-  for (const f of files) {
-    const text = new TextDecoder('windows-1252').decode(await f.arrayBuffer());
-    const kind = Parser.detect(text);
-    if (kind === 'catalogue') catText = text;
-    else if (kind === 'detail') detText = text;
-  }
-  if (!catText) {
-    if (detText) alert('Il manque « Liste des articles.xml » : sélectionne les deux fichiers ensemble (Ctrl + clic).');
-    else alert('Fichier non reconnu. Choisis « Liste des articles.xml » et « Liste détaillée des articles.xml ».');
-    return;
-  }
-  toast('Lecture du catalogue…');
-  await new Promise(r => setTimeout(r, 30));
-  const detail = detText ? Parser.parseDetail(detText) : null;
-  const products = Parser.parseCatalogue(catText, detail);
-  products.forEach((p, i) => p.id = i);
-  DATA = { products, loadedAt: Date.now(), sources: { catalogue: true, detail: !!detText } };
+  const r = await readFiles(files);
+  const names = defs => defs.map(d => t('quote', d.label)).join(', ');
+  if (r.error === 'missing') { alert(t('loadMissing', names(r.missing))); return; }
+  if (r.error) { alert(t('loadUnknown', names(READERS.flatMap(x => x.files)))); return; }
+  toast(t('reading'));
+  await new Promise(res => setTimeout(res, 30));
+  const products = normalizeProducts(r.reader.parse(r.texts));
+  DATA = { products, loadedAt: Date.now(), reader: r.reader.id, missing: r.missing.map(d => d.label) };
   start();
   withTimeout(Store.set('data', DATA), 10000).catch(e => {
     console.warn('Stockage impossible', e);
-    toast('Attention : le catalogue ne pourra pas être mémorisé dans ce navigateur');
+    toast(t('storeFail'));
   });
-  toast(`${products.length.toLocaleString('fr-FR')} produits chargés`);
+  toast(t('loaded', N(products.length)));
 }
 
 $('fileInput').addEventListener('change', e => { if (e.target.files.length) loadFiles([...e.target.files]); e.target.value = ''; });
@@ -1231,7 +1387,7 @@ const saveList = () => localStorage.setItem('catalogue-list', JSON.stringify(lis
 $('lvText').value = listState.text;
 
 function lvMatches(text) {
-  const k = Parser.fold(text);
+  const k = fold(text);
   if (!lvCache.has(k)) lvCache.set(k, (search(DATA.products, text) || []).slice(0, 30));
   return lvCache.get(k);
 }
@@ -1249,7 +1405,7 @@ function lvCompute() {
   lvRows = lines.map(line => {
     const t = line.split('\t')[0].trim(); // colonne Excel collée : on prend la première cellule
     if (!t) return { empty: true };
-    const key = Parser.fold(t);
+    const key = fold(t);
     const res = lvMatches(t);
     const pick = listState.picks[key];
     let product = null, manual = false;
@@ -1260,7 +1416,8 @@ function lvCompute() {
   });
 }
 
-const TAGS = { manual: 'Choisi', check: 'À vérifier', none: 'Introuvable', ok: '' };
+const TAG_KEYS = { manual: 'tagManual', check: 'tagCheck', none: 'tagNone' };
+const tag = conf => TAG_KEYS[conf] ? t(TAG_KEYS[conf]) : '';
 
 function lvAltsHTML(i) {
   const r = lvRows[i];
@@ -1272,32 +1429,31 @@ function lvAltsHTML(i) {
       <span class="c">${esc(p.code)}</span>
       <span class="pr">${esc(displayPrice(p.prix))}</span>
     </div>`).join('');
-  if (!list.length) html = '<div class="lv-meta" style="padding:6px 8px">Aucun résultat</div>';
-  if (r.manual) html += '<button class="lv-reset" data-reset="1">↺ Revenir au choix automatique</button>';
+  if (!list.length) html = `<div class="lv-meta" style="padding:6px 8px">${t('lvNoResult')}</div>`;
+  if (r.manual) html += `<button class="lv-reset" data-reset="1">${t('lvReset')}</button>`;
   return html;
 }
 
 function lvRowHTML(r, i) {
-  if (r.empty) return `<div class="lv-row empty"><div class="lv-num">${i + 1}</div><div>ligne vide</div><div></div><div></div></div>`;
+  if (r.empty) return `<div class="lv-row empty"><div class="lv-num">${i + 1}</div><div>${t('lvEmptyLine')}</div><div></div><div></div></div>`;
   const p = r.product;
   const open = lvOpen.has(i);
   return `<div class="lv-row conf-${r.conf}" data-i="${i}">
     <div class="lv-num">${i + 1}</div>
     <div>
-      <div class="lv-typed">« ${esc(r.text)} »${TAGS[r.conf] ? `<span class="lv-tag">${TAGS[r.conf]}</span>` : ''}</div>
+      <div class="lv-typed">${esc(t('quote', r.text))}${tag(r.conf) ? `<span class="lv-tag">${tag(r.conf)}</span>` : ''}</div>
       ${p ? `<div class="lv-prod" data-drawer="${p.id}">
           <div class="lib">${highlight(p.libelle, r.text)}</div>
           <div class="lv-meta">${esc([p.code, p.unite, [p.famille, p.sousFamille].filter(Boolean).join(' › ')].filter(Boolean).join(' · '))}</div>
-        </div>` : '<div class="lv-none">Aucun produit trouvé</div>'}
-      <button class="lv-toggle" data-toggle="1">${open ? '▴ Masquer' : `▾ ${p ? 'Autres correspondances' : 'Chercher le produit'}`}</button>
+        </div>` : `<div class="lv-none">${t('lvNotFound')}</div>`}
+      <button class="lv-toggle" data-toggle="1">${open ? t('lvHide') : p ? t('lvOthers') : t('lvSearch')}</button>
       ${open ? `<div class="lv-alts">
-          <input type="search" class="lv-altq" placeholder="Chercher un autre produit…" value="${esc(lvAltQuery[i] || '')}">
+          <input type="search" class="lv-altq" placeholder="${t('lvAltPh')}" value="${esc(lvAltQuery[i] || '')}">
           <div class="lv-alt-list" id="lvAlts${i}">${lvAltsHTML(i)}</div>
         </div>` : ''}
     </div>
     <div class="lv-price">${p ? esc(displayPrice(p.prix)) + (p.unite ? `<small>${esc(p.unite)}</small>` : '') : ''}</div>
-    <div class="lv-act">${p ? `<button class="copy-btn" data-copyrow="1" title="Copier pour Excel">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button>` : ''}</div>
+    <div class="lv-act">${p ? `<button class="copy-btn" data-copyrow="1" title="${t('copyExcel')}">${COPY_ICON}${t('copy')}</button>` : ''}</div>
   </div>`;
 }
 
@@ -1305,15 +1461,15 @@ function lvRender() {
   const rows = lvRows.filter(r => !r.empty);
   const c = k => rows.filter(r => r.conf === k).length;
   const ok = c('ok') + c('manual'), check = c('check'), none = c('none');
-  $('lvLines').textContent = rows.length ? `${rows.length} produit${rows.length > 1 ? 's' : ''}` : '';
+  $('lvLines').textContent = rows.length ? t('lvProducts', rows.length) : '';
   $('lvCount').innerHTML = rows.length ? `
-    <span class="lv-stat"><b>${rows.length}</b>&nbsp;ligne${rows.length > 1 ? 's' : ''}</span>
-    <span class="lv-stat" style="color:#2f6b4f">● ${ok} sûr${ok > 1 ? 's' : ''}</span>
-    <span class="lv-stat" style="color:#9a6a12">● ${check} à vérifier</span>
-    <span class="lv-stat" style="color:#a4402a">● ${none} introuvable${none > 1 ? 's' : ''}</span>` : '';
+    <span class="lv-stat"><b>${rows.length}</b>&nbsp;${t('lvLines', rows.length)}</span>
+    <span class="lv-stat" style="color:#2f6b4f">● ${t('lvOk', ok)}</span>
+    <span class="lv-stat" style="color:#9a6a12">● ${t('lvCheck', check)}</span>
+    <span class="lv-stat" style="color:#a4402a">● ${t('lvNone', none)}</span>` : '';
   $('lvCopyAll').disabled = !rows.length;
   $('lvList').innerHTML = lvRows.length ? lvRows.map(lvRowHTML).join('')
-    : '<div class="lv-empty-state">Écris ou colle une liste de produits à gauche,<br>un par ligne. Les correspondances s\'affichent ici.</div>';
+    : `<div class="lv-empty-state">${t('lvEmptyState')}</div>`;
 }
 
 function lvRefresh() { if (DATA) { lvCompute(); lvRender(); } }
@@ -1324,7 +1480,7 @@ $('lvText').addEventListener('input', e => {
   lvTimer = setTimeout(() => {
     listState.text = e.target.value;
     // on oublie les choix manuels des lignes qui n'existent plus
-    const keys = new Set(listState.text.split(/\r?\n/).map(l => Parser.fold(l.split('\t')[0])));
+    const keys = new Set(listState.text.split(/\r?\n/).map(l => fold(l.split('\t')[0])));
     for (const k of Object.keys(listState.picks)) if (!keys.has(k)) delete listState.picks[k];
     lvOpen.clear();
     for (const k of Object.keys(lvAltQuery)) delete lvAltQuery[k];
@@ -1332,7 +1488,7 @@ $('lvText').addEventListener('input', e => {
   }, 250);
 });
 $('lvClear').addEventListener('click', () => {
-  if (listState.text && !confirm('Vider la liste ?')) return;
+  if (listState.text && !confirm(t('lvConfirmClear'))) return;
   listState = { text: '', picks: {} };
   $('lvText').value = ''; lvOpen.clear();
   saveList(); lvRefresh(); $('lvText').focus();
@@ -1342,8 +1498,8 @@ $('lvCopyAll').addEventListener('click', async e => {
   if (await copyText(rowsToTSV(list))) {
     flash(e.target);
     const miss = list.filter(p => !p).length;
-    toast(`${list.length} lignes copiées${miss ? ` (dont ${miss} vide${miss > 1 ? 's' : ''})` : ''}, colle dans Excel (Ctrl+V)`);
-  } else toast('La copie a échoué');
+    toast(t('lvCopied', list.length, miss));
+  } else toast(t('copyFailed'));
 });
 
 $('lvList').addEventListener('click', e => {
@@ -1382,10 +1538,41 @@ $('lvList').addEventListener('input', e => {
   }, 150);
 });
 
+/* ===================== CHANGEMENT DE LANGUE ===================== */
+function renderWelcomeFiles() {
+  $('welcomeFiles').innerHTML = READERS.flatMap(r => r.files).map(d =>
+    `<li><code>${esc(d.label)}</code> (${t(d.required ? 'required' : 'recommended')})</li>`).join('');
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = t(el.dataset.i18nTitle));
+  document.title = lang === 'en' ? 'Product catalogue' : 'Catalogue articles';
+  $('langSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  renderWelcomeFiles();
+  renderStatus();
+  if (DATA) {
+    renderCats(); renderList(); lvRender();
+    if (!$('modalBg').classList.contains('hidden')) renderModal();
+    if (drawerProduct) openDrawer(drawerProduct);
+  }
+}
+$('langSwitch').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  localStorage.setItem('catalogue-lang', lang);
+  applyLang();
+});
+applyLang();
+
 (async () => {
-  try { DATA = await withTimeout(Store.get('data'), 4000); } catch (e) { DATA = null; }
-  if (DATA && DATA.products && DATA.products.length) start();
-  else { DATA = null; $('welcome').classList.remove('hidden'); renderStatus(); showView(view); }
+  let saved = null;
+  try { saved = await withTimeout(Store.get('data'), 4000); } catch (e) {}
+  if (DATA) return; // des fichiers ont été chargés entre-temps
+  if (saved && saved.products && saved.products.length) { DATA = saved; start(); }
+  else { $('welcome').classList.remove('hidden'); renderStatus(); showView(view); }
 })();
 </script>
 </body>

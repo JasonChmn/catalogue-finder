@@ -20,6 +20,7 @@ Conçu pour les exports XML **« Liste des articles »** et **« Liste détaill�
 - **Liste** : on colle une liste de noms approximatifs (un par ligne, ou une colonne Excel) et chaque ligne est associée au produit le plus probable, avec un indicateur de confiance (sûr / à vérifier / introuvable) et un menu pour choisir une autre correspondance.
 - **Copie vers Excel** : un clic copie la ligne, chaque info tombe dans sa propre cellule. Colonnes et ordre configurables, enregistrés sous forme de modèles.
 - **Hors ligne et local** : aucune installation, aucun serveur. Les données restent dans le navigateur de l'ordinateur.
+- **Interface en français ou en anglais** (drapeaux en haut à droite). Les données du catalogue restent en français.
 
 ### Utilisation
 
@@ -38,7 +39,6 @@ Les exports XML contiennent des données internes (prix, références) : ils ne 
 ### À venir
 
 - Remplissage automatique d'un fichier Excel : lire un `.xlsx`, reconnaître les noms de produits et compléter les colonnes manquantes.
-- Choix de la langue de l'interface (FR / EN).
 - Lecteurs pour d'autres formats (CSV, Excel, XML structuré) avec association des colonnes.
 
 ---
@@ -59,6 +59,7 @@ Built for the **"Liste des articles"** and **"Liste détaillée des articles"** 
 - **List**: paste a list of approximate product names (one per line, or an Excel column) and each line is matched to the most likely product, with a confidence indicator (sure / to check / not found) and a dropdown to pick another match.
 - **Copy to Excel**: one click copies the row, each field lands in its own cell. Columns and their order are configurable and saved as presets.
 - **Offline and local**: no install, no server. Data stays in the computer's browser.
+- **French or English interface** (flags at the top right). Catalogue data stays in French.
 
 ### Usage
 
@@ -77,7 +78,6 @@ The XML exports contain internal data (prices, references): they are **not track
 ### Roadmap
 
 - Automatic Excel filling: read an `.xlsx`, recognise product names and fill in the missing columns.
-- Interface language selector (FR / EN).
 - Parsers for other formats (CSV, Excel, structured XML) with column mapping.
 
-> The interface and the catalogue data are in French.
+> The catalogue data (product names, categories) is in French.
