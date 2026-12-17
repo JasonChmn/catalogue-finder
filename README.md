@@ -8,6 +8,12 @@
 
 Recherche rapide dans le catalogue articles (exports XML) et copie vers Excel, en un seul fichier HTML hors ligne.
 
+### Source des données
+
+Conçu pour les exports XML **« Liste des articles »** et **« Liste détaillée des articles »** de **FTBE**, le logiciel de gestion (ERP) pour les métiers de bouche édité par MDB Multimédia. Ces rapports n'ont pas de structure par produit (une suite de textes à plat) : l'outil contient un lecteur dédié à ce format. D'autres formats de catalogue ne sont pas pris en charge pour l'instant.
+
+*Projet indépendant, sans lien avec MDB Multimédia.*
+
 ### Fonctionnalités
 
 - **Catalogue** : recherche approximative (tolère les fautes, les accents, cherche aussi par code), résultats triés par pertinence, filtres par catégorie, prix et origine (fabriqué / acheté), fiche détaillée de chaque produit.
@@ -18,7 +24,7 @@ Recherche rapide dans le catalogue articles (exports XML) et copie vers Excel, e
 ### Utilisation
 
 1. Ouvrir `catalogue.html` (double-clic, avec Chrome ou Edge de préférence).
-2. Glisser dans la page les deux exports du logiciel :
+2. Glisser dans la page les deux exports FTBE :
    - `Liste des articles.xml` (obligatoire)
    - `Liste détaillée des articles.xml` (recommandé : code exact, unité, fabriqué/acheté…)
 3. Le catalogue est mémorisé pour les ouvertures suivantes. Pour le mettre à jour, cliquer sur **Charger les fichiers** avec les nouveaux exports.
@@ -33,12 +39,19 @@ Les exports XML contiennent des données internes (prix, références) : ils ne 
 
 - Remplissage automatique d'un fichier Excel : lire un `.xlsx`, reconnaître les noms de produits et compléter les colonnes manquantes.
 - Choix de la langue de l'interface (FR / EN).
+- Lecteurs pour d'autres formats (CSV, Excel, XML structuré) avec association des colonnes.
 
 ---
 
 ## 🇬🇧 English
 
 Fast search in the product catalogue (XML exports) with copy to Excel, in a single offline HTML file.
+
+### Data source
+
+Built for the **"Liste des articles"** and **"Liste détaillée des articles"** XML exports of **FTBE**, the ERP for the food trade (caterers, restaurants, bakeries) published by MDB Multimédia. These reports have no per-product structure (a flat sequence of text items): the tool includes a parser dedicated to this format. Other catalogue formats are not supported yet.
+
+*Independent project, not affiliated with MDB Multimédia.*
 
 ### Features
 
@@ -50,7 +63,7 @@ Fast search in the product catalogue (XML exports) with copy to Excel, in a sing
 ### Usage
 
 1. Open `catalogue.html` (double-click, preferably with Chrome or Edge).
-2. Drop the two exports from the management software onto the page:
+2. Drop the two FTBE exports onto the page:
    - `Liste des articles.xml` (required)
    - `Liste détaillée des articles.xml` (recommended: exact code, unit, made/purchased…)
 3. The catalogue is remembered for next time. To update it, click **Charger les fichiers** with the new exports.
@@ -65,5 +78,6 @@ The XML exports contain internal data (prices, references): they are **not track
 
 - Automatic Excel filling: read an `.xlsx`, recognise product names and fill in the missing columns.
 - Interface language selector (FR / EN).
+- Parsers for other formats (CSV, Excel, structured XML) with column mapping.
 
 > The interface and the catalogue data are in French.
