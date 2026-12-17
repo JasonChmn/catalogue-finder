@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogue articles</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --panel: #ffffff;
+    --ink: #1f2420;
+    --muted: #6b716c;
+    --line: #e4e2dc;
+    --accent: #2f6b4f;
+    --accent-soft: #e6f0ea;
+    --accent-ink: #ffffff;
+    --warn: #b4562b;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    font-size: 14px; color: var(--ink); background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* Barre du haut */
+  header.top {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .brand { font-weight: 650; font-size: 16px; letter-spacing: -.01em; }
+  .brand span { color: var(--accent); }
+  .status { color: var(--muted); font-size: 12.5px; }
+  .spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 7px 12px; border-radius: 8px; white-space: nowrap;
+  }
+  .btn:hover { border-color: #cfccc3; background: #fbfaf8; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { background: #285c44; }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.ghost:hover { background: #efeee9; }
+  .btn.small { padding: 4px 9px; font-size: 12.5px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .preset-chip { font-size: 12px; color: var(--muted); }
+  .preset-chip b { color: var(--ink); font-weight: 600; }
+
+  /* Zone principale */
+  .app { flex: 1; display: flex; min-height: 0; }
+  aside.filters {
+    width: 260px; flex-shrink: 0; overflow-y: auto;
+    padding: 20px 16px 24px 24px; border-right: 1px solid var(--line);
+  }
+  .f-title {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); font-weight: 600; margin: 18px 0 8px;
+  }
+  .f-title:first-child { margin-top: 0; }
+  .cat-list { list-style: none; margin: 0; padding: 0; }
+  .cat-item {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 5px 8px; border-radius: 6px; cursor: pointer; line-height: 1.3;
+  }
+  .cat-item:hover { background: #ecebe6; }
+  .cat-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .cat-item .n { color: var(--muted); font-size: 12px; font-weight: 400; flex-shrink: 0; }
+  .cat-sub { padding-left: 14px; }
+  .cat-sub .cat-item { font-size: 13px; }
+  .price-row { display: flex; gap: 8px; align-items: center; }
+  .price-row input {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 6px 4px; font-size: 12.5px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .search-wrap { padding: 20px 28px 12px; }
+  .search {
+    position: relative; display: flex; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,107,79,.15); }
+  .search svg { margin-left: 16px; color: var(--muted); flex-shrink: 0; }
+  .search input {
+    flex: 1; border: 0; outline: 0; background: transparent;
+    padding: 14px 14px; font-size: 17px;
+  }
+  .search .kbd { margin-right: 14px; }
+  .kbd {
+    font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #faf9f7;
+  }
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 4px 28px 10px; color: var(--muted); font-size: 13px;
+  }
+  .toolbar .count b { color: var(--ink); }
+  .toolbar select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; background: var(--panel); }
+
+  .results { flex: 1; overflow-y: auto; padding: 0 28px 28px; }
+  table.list { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel);
+    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  table.list th {
+    position: sticky; top: 0; z-index: 1; background: #faf9f6; text-align: left;
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+    font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--line);
+  }
+  table.list th:first-child { border-top-left-radius: var(--radius); }
+  table.list th:last-child { border-top-right-radius: var(--radius); }
+  table.list th.sortable { cursor: pointer; user-select: none; }
+  table.list th.sortable:hover { color: var(--ink); }
+  table.list td { padding: 9px 10px; border-bottom: 1px solid #efeee9; vertical-align: top; }
+  table.list tr:last-child td { border-bottom: 0; }
+  table.list tbody tr { cursor: pointer; }
+  table.list tbody tr:hover td { background: #faf9f6; }
+  table.list tbody tr.cursor td { background: #f1f6f3; }
+  table.list tbody tr.selected td { background: var(--accent-soft); }
+  .c-check { width: 34px; }
+  .c-code { width: 80px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .c-prix { width: 100px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  th.c-prix { text-align: right; }
+  .c-unite { width: 110px; color: var(--muted); }
+  .c-cat { width: 190px; color: var(--muted); font-size: 12.5px; }
+  .c-act { width: 92px; text-align: right; }
+  .lib { font-weight: 550; }
+  mark { background: #fbeec2; color: inherit; border-radius: 2px; padding: 0 1px; }
+  .desc { color: var(--muted); font-size: 12.5px; margin-top: 2px;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .copy-btn {
+    border: 1px solid var(--line); background: var(--panel); border-radius: 7px;
+    padding: 4px 10px; font-size: 12.5px; display: inline-flex; gap: 5px; align-items: center;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .more { text-align: center; padding: 16px; }
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+
+  /* Écran de chargement */
+  .welcome { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .drop {
+    max-width: 560px; width: 100%; text-align: center; background: var(--panel);
+    border: 2px dashed #cfccc3; border-radius: 16px; padding: 44px 36px; box-shadow: var(--shadow);
+  }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop h1 { font-size: 22px; margin: 0 0 10px; letter-spacing: -.01em; }
+  .drop p { color: var(--muted); line-height: 1.55; margin: 0 0 8px; }
+  .drop ul { text-align: left; display: inline-block; color: var(--muted); line-height: 1.7; margin: 8px 0 22px; padding-left: 20px; }
+  .drop code { background: #f1f0ec; padding: 1px 5px; border-radius: 4px; color: var(--ink); }
+
+  /* Fiche détail */
+  .drawer-bg { position: fixed; inset: 0; background: rgba(20,24,21,.25); z-index: 20; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 92vw); z-index: 21;
+    background: var(--panel); box-shadow: -8px 0 30px rgba(0,0,0,.12);
+    display: flex; flex-direction: column;
+  }
+  .drawer-head { padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+  .drawer-head .cat { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .drawer-head h2 { margin: 0 0 10px; font-size: 18px; line-height: 1.3; }
+  .drawer-head .price { font-size: 22px; font-weight: 650; color: var(--accent); }
+  .drawer-head .price small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 8px 22px 20px; }
+  .kv { display: grid; grid-template-columns: 130px 1fr 28px; gap: 4px 10px; align-items: start;
+    padding: 9px 0; border-bottom: 1px solid #f0efea; }
+  .kv .k { color: var(--muted); font-size: 12.5px; padding-top: 1px; }
+  .kv .v { white-space: pre-wrap; line-height: 1.45; word-break: break-word; }
+  .kv .v.empty-v { color: #b7b9b4; }
+  .icon-btn { border: 0; background: transparent; color: var(--muted); padding: 2px; border-radius: 5px; }
+  .icon-btn:hover { color: var(--accent); background: var(--accent-soft); }
+  .drawer-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* Fenêtre colonnes */
+  .modal-bg { position: fixed; inset: 0; background: rgba(20,24,21,.35); z-index: 30;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal { background: var(--panel); border-radius: 14px; width: min(720px, 100%); max-height: 90vh;
+    display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modal-head { padding: 18px 22px 6px; }
+  .modal-head h2 { margin: 0 0 4px; font-size: 17px; }
+  .modal-head p { margin: 0; color: var(--muted); font-size: 13px; }
+  .modal-body { padding: 14px 22px; overflow-y: auto; }
+  .preset-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .preset-bar select { border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; min-width: 180px; background: var(--panel); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .col-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 200px; background: #fcfbf9; }
+  .col-box h3 { margin: 2px 4px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .col-item {
+    display: flex; align-items: center; gap: 8px; padding: 7px 8px; margin-bottom: 5px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 7px; user-select: none;
+  }
+  .col-item .grip { color: #b7b9b4; cursor: grab; }
+  .col-item .num { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .col-item .name { flex: 1; }
+  .col-item.dragging { opacity: .4; }
+  .col-item.drop-before { box-shadow: 0 -2px 0 var(--accent); }
+  .col-item.avail { cursor: pointer; color: var(--muted); }
+  .col-item.avail:hover { border-color: var(--accent); color: var(--accent); }
+  .opts { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  .opts label { display: inline-flex; gap: 7px; align-items: center; }
+  .opts select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; background: var(--panel); }
+  .preview { margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .preview pre { margin: 6px 0 0; background: #f4f3ef; border-radius: 7px; padding: 8px 10px; overflow-x: auto; color: var(--ink); font-size: 12px; }
+  .modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* Onglets */
+  .tabs { display: flex; gap: 2px; background: #efeee9; padding: 3px; border-radius: 9px; }
+  .tabs button { border: 0; background: transparent; padding: 5px 14px; border-radius: 7px; font-size: 13.5px; color: var(--muted); }
+  .tabs button.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  /* Vue Liste */
+  .listview { flex: 1; display: flex; min-height: 0; }
+  .lv-input { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 16px 20px 24px; border-right: 1px solid var(--line); }
+  .lv-input h2 { margin: 0 0 4px; font-size: 16px; }
+  .lv-input p { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .lv-input textarea {
+    flex: 1; resize: none; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    font: 14px/1.7 "Segoe UI", system-ui, sans-serif; background: var(--panel); outline: 0; box-shadow: var(--shadow);
+  }
+  .lv-input textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,107,79,.15); }
+  .lv-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .lv-results { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .lv-toolbar { padding: 20px 28px 12px; }
+  .lv-stat { display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; }
+  .lv-list { flex: 1; overflow-y: auto; padding: 0 28px 28px; }
+  .lv-row {
+    display: grid; grid-template-columns: 30px 1fr 100px 92px; gap: 12px; align-items: start;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line);
+    border-radius: 10px; padding: 11px 14px 9px 10px; margin-bottom: 8px; box-shadow: var(--shadow);
+  }
+  .lv-row.conf-ok, .lv-row.conf-manual { border-left-color: #3f8f63; }
+  .lv-row.conf-check { border-left-color: #d79a2b; }
+  .lv-row.conf-none { border-left-color: #c4553a; }
+  .lv-row.empty { padding: 4px 14px 4px 10px; box-shadow: none; background: transparent; border-style: dashed; color: #b7b9b4; font-size: 12px; }
+  .lv-num { color: #b7b9b4; font-size: 12px; text-align: right; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .lv-typed { font-size: 12px; color: var(--muted); margin-bottom: 3px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lv-tag { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; }
+  .conf-ok .lv-tag { display: none; }
+  .conf-manual .lv-tag { background: #e3f1e8; color: #2f6b4f; }
+  .conf-check .lv-tag { background: #fbf0d9; color: #9a6a12; }
+  .conf-none .lv-tag { background: #f8e3dd; color: #a4402a; }
+  .lv-prod { cursor: pointer; }
+  .lv-prod:hover .lib { color: var(--accent); }
+  .lv-meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .lv-none { color: #a4402a; font-weight: 550; }
+  .lv-price { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 16px; white-space: nowrap; }
+  .lv-price small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+  .lv-act { text-align: right; padding-top: 13px; }
+  .lv-toggle { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 4px 0 0; }
+  .lv-toggle:hover { color: var(--accent); }
+  .lv-alts { margin-top: 8px; border-top: 1px solid #f0efea; padding-top: 8px; }
+  .lv-alts input {
+    width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 6px; outline: 0; font-size: 13px;
+  }
+  .lv-alts input:focus { border-color: var(--accent); }
+  .lv-alt {
+    display: grid; grid-template-columns: 1fr 70px 80px; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  .lv-alt:hover { background: var(--accent-soft); }
+  .lv-alt.current { background: #f3f2ee; font-weight: 600; cursor: default; }
+  .lv-alt .c { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lv-alt .pr { text-align: right; font-variant-numeric: tabular-nums; }
+  .lv-alt .sub { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .lv-reset { border: 0; background: transparent; color: var(--accent); font-size: 12px; padding: 6px 8px; }
+  .lv-empty-state { text-align: center; color: var(--muted); padding: 70px 20px; line-height: 1.6; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #1f2420; color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13.5px;
+    opacity: 0; transition: .2s; pointer-events: none; z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Catalogue <span>articles</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-view="catalogue" class="on">Catalogue</button>
+    <button data-view="liste">Liste</button>
+  </nav>
+  <div class="status" id="status"></div>
+  <div class="spacer"></div>
+  <span class="preset-chip" id="presetChip"></span>
+  <button class="btn" id="btnColumns" title="Choisir les colonnes copiées">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
+    Colonnes à copier
+  </button>
+  <button class="btn" id="btnLoad">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+    Charger les fichiers
+  </button>
+  <input type="file" id="fileInput" accept=".xml" multiple class="hidden">
+</header>
+
+<!-- Écran d'accueil (aucune donnée) -->
+<div class="welcome hidden" id="welcome">
+  <div class="drop" id="drop">
+    <h1>Charger le catalogue</h1>
+    <p>Sélectionne ou glisse ici les deux exports XML du logiciel :</p>
+    <ul>
+      <li><code>Liste des articles.xml</code> (obligatoire)</li>
+      <li><code>Liste détaillée des articles.xml</code> (recommandé)</li>
+    </ul>
+    <div><button class="btn primary" id="btnLoad2">Choisir les fichiers…</button></div>
+    <p style="margin-top:18px;font-size:12.5px">Les données restent sur cet ordinateur et sont mémorisées pour la prochaine ouverture.</p>
+  </div>
+</div>
+
+<!-- Application -->
+<div class="app hidden" id="app">
+  <aside class="filters">
+    <div class="f-title">Catégories</div>
+    <ul class="cat-list" id="catList"></ul>
+
+    <div class="f-title">Prix HT (€)</div>
+    <div class="price-row">
+      <input type="number" id="pMin" placeholder="min" min="0" step="0.01">
+      <span>–</span>
+      <input type="number" id="pMax" placeholder="max" min="0" step="0.01">
+    </div>
+
+    <div class="f-title">Origine</div>
+    <div class="seg" id="segFab">
+      <button data-v="" class="on">Tous</button>
+      <button data-v="Fab.">Fabriqué</button>
+      <button data-v="Ach.">Acheté</button>
+    </div>
+
+    <div style="margin-top:22px"><button class="btn small ghost" id="btnReset">Réinitialiser les filtres</button></div>
+  </aside>
+
+  <main>
+    <div class="search-wrap">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Rechercher un produit : nom approximatif, mot-clé ou code…" autocomplete="off" spellcheck="false">
+        <span class="kbd">/</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span class="count" id="count"></span>
+      <span class="spacer"></span>
+      <span id="selInfo" class="hidden">
+        <button class="btn small primary" id="btnCopySel"></button>
+        <button class="btn small ghost" id="btnClearSel">Désélectionner</button>
+      </span>
+      <label>Trier :
+        <select id="sort">
+          <option value="score">Pertinence</option>
+          <option value="libelle">Nom (A→Z)</option>
+          <option value="prixAsc">Prix croissant</option>
+          <option value="prixDesc">Prix décroissant</option>
+          <option value="code">Code</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="results"></div>
+  </main>
+</div>
+
+<!-- Vue Liste : correspondance d'une liste de noms approximatifs -->
+<div class="listview hidden" id="listView">
+  <section class="lv-input">
+    <h2>Liste de produits</h2>
+    <p>Un produit par ligne, avec un nom approximatif. Tu peux coller directement une colonne copiée depuis Excel.</p>
+    <textarea id="lvText" spellcheck="false" placeholder="pain aux fruits&#10;baguette tradi&#10;champagne deutz&#10;seau a glace…"></textarea>
+    <div class="lv-foot"><span id="lvLines"></span><button class="btn small ghost" id="lvClear">Vider la liste</button></div>
+  </section>
+  <section class="lv-results">
+    <div class="toolbar lv-toolbar">
+      <span id="lvCount"></span>
+      <span class="spacer"></span>
+      <button class="btn small primary" id="lvCopyAll">Copier tout</button>
+    </div>
+    <div class="lv-list" id="lvList"></div>
+  </section>
+</div>
+
+<!-- Fiche détail -->
+<div class="drawer-bg hidden" id="drawerBg"></div>
+<div class="drawer hidden" id="drawer"></div>
+
+<!-- Fenêtre colonnes -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Colonnes à copier</h2>
+      <p>Choisis les informations copiées par le bouton « Copier » et leur ordre (glisser-déposer). Elles se collent dans Excel une par cellule, sur la même ligne.</p>
+    </div>
+    <div class="modal-body">
+      <div class="preset-bar">
+        <span>Modèle :</span>
+        <select id="presetSel"></select>
+        <button class="btn small" id="btnPresetNew">Enregistrer sous…</button>
+        <button class="btn small ghost" id="btnPresetDel">Supprimer</button>
+      </div>
+      <div class="cols">
+        <div class="col-box"><h3>Copiées (dans l'ordre)</h3><div id="colChosen"></div></div>
+        <div class="col-box"><h3>Disponibles (cliquer pour ajouter)</h3><div id="colAvail"></div></div>
+      </div>
+      <div class="opts">
+        <label>Format du prix :
+          <select id="optPrice">
+            <option value="comma">4,40</option>
+            <option value="euro">4,40 €</option>
+            <option value="dot">4.40</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="optHeader"> Ajouter une ligne d'en-tête (copie de plusieurs produits)</label>
+      </div>
+      <div class="preview">Aperçu :<pre id="preview"></pre></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" id="btnModalClose">Terminé</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== LECTURE DES EXPORTS XML ===================== */
+/* PARSER-START */
+const Parser = (() => {
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  const unescape = s => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
+    if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    return ENT[e] ?? m;
+  });
+  // Certains textes sont échappés deux fois (&amp;amp;)
+  const clean = s => unescape(unescape(s)).replace(/[\s\u00a0]+/g, ' ').trim();
+  const fold = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  function tokens(xml, withImages) {
+    const re = withImages ? /<(TEXT|IMAGE)>([\s\S]*?)<\/\1>/g : /<(TEXT)>([\s\S]*?)<\/\1>/g;
+    const out = [];
+    let m;
+    while ((m = re.exec(xml))) out.push({ k: m[1], v: clean(m[2]) });
+    return out;
+  }
+
+  const parsePrice = s => {
+    const m = /(-?[\d\s\u00a0]+(?:,\d+)?)/.exec(s || '');
+    return m ? parseFloat(m[1].replace(/[\s\u00a0]/g, '').replace(',', '.')) : null;
+  };
+
+  /* Liste détaillée : enregistrements de 11 ou 12 champs à structure fixe.
+     Code, Libellé, Stock, Fab/Ach, PMP, Tarif, Date, Tarif futur, Type, Vend., Jetable, [Unité] */
+  function parseDetail(xml) {
+    const x = tokens(xml, false).map(t => t.v);
+    const map = new Map();
+    let cat = '';
+    const isHeader = k => x[k + 1] === 'Code' && (x[k + 2] || '').startsWith('LibelleArt');
+    const anchors = [];
+    for (let i = 8; i < x.length; i++) {
+      if ((x[i] === 'Actif' || x[i] === 'Ancien' || x[i] === 'Inactif') && /^\d+$/.test(x[i - 8]) && /€/.test(x[i - 4])) anchors.push(i);
+    }
+    let h = 0;
+    for (let n = 0; n < anchors.length; n++) {
+      const i = anchors[n];
+      for (; h < i - 8; h++) if (isHeader(h)) cat = x[h];
+      const nextStart = n + 1 < anchors.length ? anchors[n + 1] - 8 : x.length;
+      const unite = (i + 3 < nextStart && !isHeader(i + 3)) ? x[i + 3] : '';
+      map.set(parseInt(x[i - 8], 10), {
+        code: x[i - 8], lib: x[i - 7], fabAch: x[i - 5], tarif: parsePrice(x[i - 3]),
+        statut: x[i], vendable: x[i + 1], jetable: x[i + 2], unite, cat,
+      });
+    }
+    return map;
+  }
+
+  /* Liste des articles : champs facultatifs, on se repère sur le couple code + prix,
+     le libellé (retrouvé grâce à la liste détaillée) ouvre chaque fiche. */
+  function parseCatalogue(xml, detail) {
+    const x = tokens(xml, true);
+    const units = new Set();
+    if (detail) for (const r of detail.values()) if (r.unite) units.add(fold(r.unite));
+    const isHdr = (arr, k) => arr[k] && arr[k].v === 'Libellé' && arr[k + 1] && arr[k + 1].v === 'Descriptif';
+    const isInfo = t => t.k === 'TEXT' && /^-\s*\d/.test(t.v);
+    const anchors = [];
+    for (let i = 0; i < x.length - 1; i++) {
+      if (x[i].k === 'TEXT' && /^\d{1,3}( \d{3})?$/.test(x[i].v) && /€$/.test(x[i + 1].v)) anchors.push(i);
+    }
+
+    const products = [];
+    let famille = '', sous = '';
+    let prev = null;
+
+    // Traite les éléments situés entre le prix d'une fiche et le libellé de la suivante
+    function trailing(zone, hasHeader) {
+      const R = [];
+      for (const t of zone) {
+        if (t.k === 'IMAGE') { if (prev) prev.photo = t.v; }
+        else if (isInfo(t)) { if (prev) prev.infoMateriel = prev.infoMateriel ? prev.infoMateriel + ' ' + t.v : t.v; }
+        else R.push(t.v);
+      }
+      if (!hasHeader) {
+        if (prev && R.length) { prev.uniteCat = R[0]; if (R.length > 1) prev.note = [prev.note, ...R.slice(1)].filter(Boolean).join(' '); }
+        return;
+      }
+      if (prev && R.length >= 2) {
+        const f = fold(R[0]);
+        const pu = prev._detail && fold(prev._detail.unite);
+        if ((pu && f === pu) || R.length >= 3 && units.has(f) || R.length === 2 && units.has(f) && !units.has(fold(R[1]))) {
+          prev.uniteCat = R.shift();
+        }
+      }
+      if (R.length >= 2) { famille = R[R.length - 2]; sous = R[R.length - 1]; }
+      else if (R.length === 1) {
+        // Titre seul : nouvelle catégorie (écrite en MAJUSCULES dans l'export)
+        // ou nouvelle sous-catégorie de la catégorie courante.
+        const t = R[0];
+        const upper = /\p{L}/u.test(t) && t === t.toUpperCase();
+        if (!upper || fold(famille).includes(fold(t))) sous = t;
+        else { famille = R[0]; sous = ''; }
+      }
+    }
+
+    let start = 0;
+    for (let n = 0; n < anchors.length; n++) {
+      const i = anchors[n];
+      const codeNum = parseInt(x[i].v.replace(/ /g, ''), 10);
+      const d = detail ? detail.get(codeNum) : null;
+      const seg = x.slice(start, i);
+
+      // Repérer le libellé
+      let L = -1;
+      if (d) {
+        const fl = fold(d.lib);
+        const fv = k => seg[k].k === 'TEXT' ? fold(seg[k].v) : '';
+        // 1) correspondance exacte ; si le descriptif répète le libellé, on garde le premier des deux
+        for (let k = seg.length - 1; k >= 0; k--) if (fv(k) === fl) { L = k; break; }
+        while (L > 0 && fv(L - 1) === fl) L--;
+        // 2) sinon, libellé tronqué dans la liste détaillée : premier élément qui commence par lui
+        if (L < 0 && fl.length >= 12) {
+          for (let k = seg.length - 1; k >= 0; k--) if (fv(k).startsWith(fl)) L = k;
+          if (L >= 0 && seg.slice(L + 1).some(t => isHdr([t, { v: 'Descriptif' }], 0))) L = -1;
+        }
+      }
+      if (L < 0) {
+        let h = -1;
+        for (let k = seg.length - 1; k >= 0; k--) if (isHdr(seg, k)) { h = k; break; }
+        if (h >= 0) L = h + 9;
+        else {
+          L = 0;
+          while (L < seg.length - 1 && (seg[L].k === 'IMAGE' || isInfo(seg[L]) ||
+                 (L === 0 && prev && seg[L].v.length <= 25 && units.has(fold(seg[L].v))))) L++;
+        }
+        if (L >= seg.length) L = Math.max(0, seg.length - 1);
+      }
+      const pre = seg.slice(0, L);
+      let h = -1;
+      for (let k = pre.length - 1; k >= 0; k--) if (isHdr(pre, k)) { h = k; break; }
+      trailing(h >= 0 ? pre.slice(0, h) : pre, h >= 0);
+
+      const after = seg.slice(L + 1).filter(t => t.k === 'TEXT').map(t => t.v);
+      const libelle = seg[L] ? seg[L].v : (d ? d.lib : '');
+      const p = {
+        code: d ? d.code : String(codeNum),
+        codeNum,
+        libelle,
+        descriptif: after[0] || '',
+        note: after.slice(1).join(' '),
+        prix: parsePrice(x[i + 1].v),
+        uniteCat: '',
+        famille, sousFamille: sous,
+        infoMateriel: '',
+        photo: '',
+        fabAch: d ? d.fabAch : '',
+        jetable: d ? d.jetable : '',
+        familleGestion: d ? d.cat : '',
+        _detail: d,
+      };
+      if (p.descriptif && fold(p.descriptif) === fold(p.libelle)) p.descriptif = '';
+      products.push(p);
+      prev = p;
+      start = i + 2;
+    }
+    trailing(x.slice(start), false);
+
+    for (const p of products) {
+      p.unite = p.uniteCat || (p._detail ? p._detail.unite : '');
+      delete p.uniteCat; delete p._detail;
+    }
+    return products;
+  }
+
+  function detect(text) {
+    if (text.includes('LibelleArt')) return 'detail';
+    if (text.includes('Prix Vente HT')) return 'catalogue';
+    return null;
+  }
+
+  return { parseDetail, parseCatalogue, detect, fold };
+})();
+/* PARSER-END */
+
+/* ===================== STOCKAGE LOCAL ===================== */
+// Certains navigateurs bloquent le stockage pour les fichiers locaux : on ne l'attend jamais indéfiniment
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
+const Store = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('catalogue-articles', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(this.db = r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(key) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const r = db.transaction('kv').objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  async set(key, val) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  },
+};
+
+/* ===================== CHAMPS & RÉGLAGES DE COPIE ===================== */
+const FIELDS = [
+  { key: 'libelle', label: 'Libellé' },
+  { key: 'code', label: 'Code' },
+  { key: 'prix', label: 'Prix HT', price: true },
+  { key: 'unite', label: 'Unité' },
+  { key: 'descriptif', label: 'Descriptif' },
+  { key: 'note', label: 'Note' },
+  { key: 'famille', label: 'Catégorie' },
+  { key: 'sousFamille', label: 'Sous-catégorie' },
+  { key: 'infoMateriel', label: 'Info matériel' },
+  { key: 'fabAch', label: 'Fabriqué / Acheté' },
+  { key: 'jetable', label: 'Jetable' },
+  { key: 'familleGestion', label: 'Famille (gestion)' },
+];
+const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
+
+const DEFAULT_SETTINGS = {
+  active: 'Standard',
+  presets: { 'Standard': { cols: ['libelle', 'code', 'prix', 'unite'], price: 'comma', header: false } },
+};
+let settings = loadSettings();
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('catalogue-settings'));
+    if (s && s.presets && Object.keys(s.presets).length) {
+      if (!s.presets[s.active]) s.active = Object.keys(s.presets)[0];
+      return s;
+    }
+  } catch (e) {}
+  return structuredClone(DEFAULT_SETTINGS);
+}
+const saveSettings = () => localStorage.setItem('catalogue-settings', JSON.stringify(settings));
+const preset = () => settings.presets[settings.active];
+
+const fmtPrice = (v, mode) => {
+  if (v == null || isNaN(v)) return '';
+  const s = v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false });
+  if (mode === 'dot') return s.replace(',', '.');
+  if (mode === 'euro') return s + ' €';
+  return s;
+};
+const displayPrice = v => v == null ? '' : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + ' €';
+
+function cellValue(p, key, pr) {
+  if (FIELD[key].price) return fmtPrice(p[key], pr.price);
+  return String(p[key] ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+}
+function rowsToTSV(list, pr = preset()) {
+  const lines = [];
+  if (pr.header && list.length > 1) lines.push(pr.cols.map(k => FIELD[k].label).join('\t'));
+  // Un élément null donne une ligne vide (pour ne pas décaler les lignes dans Excel)
+  for (const p of list) lines.push(pr.cols.map(k => p ? cellValue(p, k, pr) : '').join('\t'));
+  return lines.join('\r\n');
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+/* ===================== RECHERCHE APPROXIMATIVE ===================== */
+const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'a', 'au', 'aux', 'en', 'et', 'un', 'une', 'pour', 'avec', 'sur', 'dans', 'sa', 'son', 'ses']);
+
+function levenshtein(a, b, max) {
+  // Distance de Damerau-Levenshtein (transpositions adjacentes), arrêt anticipé au-delà de max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let pp = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      cur.push(v);
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    pp = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+
+function tokScore(q, toks, fuzzy) {
+  let best = 0;
+  for (const t of toks) {
+    let s = 0;
+    if (t === q) return 1;
+    if (t.startsWith(q)) s = q.length >= 2 ? 0.9 : 0.5;
+    else if (q.length >= 3 && t.includes(q)) s = 0.72;
+    else if (t.length >= 3 && q.startsWith(t) && q.length - t.length <= 2) s = 0.8;
+    else if (fuzzy && q.length >= 4) {
+      const max = q.length >= 8 ? 2 : 1;
+      let d = levenshtein(q, t, max);
+      if (d > max && t.length > q.length) d = levenshtein(q, t.slice(0, q.length), max);
+      if (d <= max) s = d === 1 ? 0.66 : 0.5;
+    }
+    if (s > best) best = s;
+  }
+  return best;
+}
+
+function buildIndex(products) {
+  for (const p of products) {
+    const lf = Parser.fold(p.libelle);
+    p._lf = lf;
+    p._lt = [...new Set(lf.split(' ').filter(Boolean))];
+    p._dt = [...new Set(Parser.fold(p.descriptif + ' ' + p.note + ' ' + p.sousFamille + ' ' + p.famille).split(' ').filter(w => w.length > 1))];
+    p._code = String(p.codeNum);
+  }
+}
+
+function search(products, query) {
+  const qf = Parser.fold(query);
+  if (!qf) return null;
+  let q = qf.split(' ').filter(Boolean);
+  const content = q.filter(w => !STOP.has(w));
+  if (content.length) q = content;
+  const need = q.length <= 2 ? q.length : Math.ceil(q.length * 0.67);
+  const out = [];
+  for (const p of products) {
+    let sum = 0, hit = 0;
+    for (const w of q) {
+      let s = tokScore(w, p._lt, true);
+      if (s < 1) s = Math.max(s, tokScore(w, p._dt, false) * 0.55);
+      if (/^\d+$/.test(w)) {
+        if (p._code === w.replace(/^0+/, '')) s = Math.max(s, 1.2);
+        else if (w.length >= 3 && p._code.startsWith(w.replace(/^0+/, ''))) s = Math.max(s, 0.7);
+      }
+      if (s > 0) hit++;
+      sum += s;
+    }
+    if (hit < need) continue;
+    let score = sum / q.length;
+    if (p._lf.startsWith(qf)) score += 0.2;
+    else if (p._lf.includes(qf)) score += 0.1;
+    score -= p._lt.length * 0.004;
+    out.push({ p, score });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+
+/* ===================== ÉTAT & AFFICHAGE ===================== */
+let DATA = null; // { products, loadedAt, sources }
+const state = { query: '', famille: '', sous: '', pMin: null, pMax: null, fab: '', sort: 'score', limit: 150, cursor: -1 };
+const selection = new Set();
+let current = [];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function highlight(text, query) {
+  const words = Parser.fold(query).split(' ').filter(w => w.length >= 2 && !STOP.has(w));
+  if (!words.length) return esc(text);
+  // On découpe le texte en mots et on surligne ceux qui correspondent (même approximativement) à un mot cherché
+  return text.split(/(\s+)/).map(part => {
+    const f = Parser.fold(part);
+    return f && words.some(w => tokScore(w, f.split(' '), true) > 0) ? '<mark>' + esc(part) + '</mark>' : esc(part);
+  }).join('');
+}
+
+function renderStatus() {
+  if (!DATA) { $('status').textContent = ''; return; }
+  const d = new Date(DATA.loadedAt);
+  $('status').textContent = `${DATA.products.length.toLocaleString('fr-FR')} produits · chargé le ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` + (DATA.sources.detail ? '' : ' · liste détaillée manquante');
+  $('presetChip').innerHTML = `Copie : <b>${esc(settings.active)}</b>`;
+}
+
+function renderCats() {
+  const counts = new Map();
+  for (const p of DATA.products) {
+    const f = p.famille || '(Sans catégorie)';
+    if (!counts.has(f)) counts.set(f, { n: 0, subs: new Map() });
+    const c = counts.get(f); c.n++;
+    const s = p.sousFamille || '(Autre)';
+    c.subs.set(s, (c.subs.get(s) || 0) + 1);
+  }
+  const fams = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+  let html = `<li><div class="cat-item ${state.famille ? '' : 'active'}" data-f=""><span>Toutes</span><span class="n">${DATA.products.length}</span></div></li>`;
+  for (const f of fams) {
+    const c = counts.get(f);
+    const open = state.famille === f;
+    html += `<li><div class="cat-item ${open && !state.sous ? 'active' : ''}" data-f="${esc(f)}"><span>${esc(f)}</span><span class="n">${c.n}</span></div>`;
+    if (open && c.subs.size > 1) {
+      html += '<ul class="cat-list cat-sub">';
+      for (const [s, n] of [...c.subs].sort((a, b) => a[0].localeCompare(b[0], 'fr', { sensitivity: 'base' })))
+        html += `<li><div class="cat-item ${state.sous === s ? 'active' : ''}" data-f="${esc(f)}" data-s="${esc(s)}"><span>${esc(s)}</span><span class="n">${n}</span></div></li>`;
+      html += '</ul>';
+    }
+    html += '</li>';
+  }
+  $('catList').innerHTML = html;
+}
+
+function compute() {
+  const found = search(DATA.products, state.query);
+  let list = found ? found : DATA.products.map(p => ({ p, score: 0 }));
+  list = list.filter(({ p }) => {
+    if (state.famille && (p.famille || '(Sans catégorie)') !== state.famille) return false;
+    if (state.sous && (p.sousFamille || '(Autre)') !== state.sous) return false;
+    if (state.pMin != null && !(p.prix >= state.pMin)) return false;
+    if (state.pMax != null && !(p.prix <= state.pMax)) return false;
+    if (state.fab && p.fabAch !== state.fab) return false;
+    return true;
+  });
+  const cmpLib = (a, b) => a.p.libelle.localeCompare(b.p.libelle, 'fr', { sensitivity: 'base' });
+  const sort = state.sort === 'score' && !found ? 'libelle' : state.sort;
+  if (sort === 'libelle') list.sort(cmpLib);
+  else if (sort === 'prixAsc') list.sort((a, b) => (a.p.prix ?? 0) - (b.p.prix ?? 0));
+  else if (sort === 'prixDesc') list.sort((a, b) => (b.p.prix ?? 0) - (a.p.prix ?? 0));
+  else if (sort === 'code') list.sort((a, b) => a.p.codeNum - b.p.codeNum);
+  current = list.map(r => r.p);
+}
+
+function render() {
+  compute();
+  state.cursor = state.query && current.length ? 0 : -1;
+  renderList();
+}
+
+function renderList() {
+  const n = current.length;
+  $('count').innerHTML = `<b>${n.toLocaleString('fr-FR')}</b> résultat${n > 1 ? 's' : ''}`;
+  if (!n) {
+    $('results').innerHTML = `<div class="empty">Aucun produit ne correspond${state.query ? ` à « ${esc(state.query)} »` : ''}.</div>`;
+    return;
+  }
+  const shown = current.slice(0, state.limit);
+  let html = `<table class="list"><thead><tr>
+    <th class="c-check"><input type="checkbox" id="checkAll" title="Tout sélectionner (résultats affichés)"></th>
+    <th class="sortable" data-sort="libelle">Produit</th>
+    <th class="c-code sortable" data-sort="code">Code</th>
+    <th class="c-prix sortable" data-sort="prix">Prix HT</th>
+    <th class="c-unite">Unité</th>
+    <th class="c-cat">Catégorie</th>
+    <th class="c-act"></th></tr></thead><tbody>`;
+  shown.forEach((p, idx) => {
+    const sel = selection.has(p.id);
+    html += `<tr data-id="${p.id}" class="${sel ? 'selected' : ''} ${idx === state.cursor ? 'cursor' : ''}">
+      <td class="c-check"><input type="checkbox" class="rowcheck" ${sel ? 'checked' : ''}></td>
+      <td><div class="lib">${highlight(p.libelle, state.query)}</div>${p.descriptif ? `<div class="desc">${esc(p.descriptif)}</div>` : ''}</td>
+      <td class="c-code">${esc(p.code)}</td>
+      <td class="c-prix">${esc(displayPrice(p.prix))}</td>
+      <td class="c-unite">${esc(p.unite)}</td>
+      <td class="c-cat">${esc(p.famille)}${p.sousFamille ? `<br>${esc(p.sousFamille)}` : ''}</td>
+      <td class="c-act"><button class="copy-btn" data-copy="${p.id}" title="Copier pour Excel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  if (n > state.limit) html += `<div class="more"><button class="btn" id="btnMore">Afficher plus (${(n - state.limit).toLocaleString('fr-FR')} restants)</button></div>`;
+  $('results').innerHTML = html;
+  const all = $('checkAll');
+  all.checked = shown.length > 0 && shown.every(p => selection.has(p.id));
+  renderSel();
+}
+
+function renderSel() {
+  const n = selection.size;
+  $('selInfo').classList.toggle('hidden', n === 0);
+  $('btnCopySel').textContent = `Copier la sélection (${n})`;
+}
+
+function flash(btn) {
+  if (!btn) return;
+  const old = btn.innerHTML;
+  btn.classList.add('done'); btn.innerHTML = '✓ Copié';
+  setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = old; }, 1100);
+}
+
+async function copyProducts(list, btn) {
+  if (!list.length) return;
+  const ok = await copyText(rowsToTSV(list));
+  if (ok) { flash(btn); toast(list.length > 1 ? `${list.length} produits copiés, colle dans Excel (Ctrl+V)` : `Copié : ${list[0].libelle}`); }
+  else toast('La copie a échoué');
+}
+
+/* ===================== FICHE DÉTAIL ===================== */
+let drawerProduct = null;
+function openDrawer(p) {
+  drawerProduct = p;
+  const rows = FIELDS.filter(f => !['libelle', 'prix'].includes(f.key)).map(f => {
+    const v = f.price ? displayPrice(p[f.key]) : p[f.key];
+    return `<div class="kv"><div class="k">${esc(f.label)}</div><div class="v ${v ? '' : 'empty-v'}">${v ? esc(v) : '—'}</div>
+      ${v ? `<button class="icon-btn" data-copyval="${esc(f.key)}" title="Copier"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>` : '<span></span>'}</div>`;
+  }).join('');
+  $('drawer').innerHTML = `
+    <div class="drawer-head">
+      <div class="cat">${esc([p.famille, p.sousFamille].filter(Boolean).join(' › '))}</div>
+      <h2>${esc(p.libelle)}</h2>
+      <div class="price">${esc(displayPrice(p.prix))} <small>HT${p.unite ? ' / ' + esc(p.unite) : ''}</small></div>
+    </div>
+    <div class="drawer-body">${rows}</div>
+    <div class="drawer-foot">
+      <button class="btn" id="drawerClose">Fermer</button>
+      <button class="btn primary" id="drawerCopy">Copier pour Excel</button>
+    </div>`;
+  $('drawer').classList.remove('hidden');
+  $('drawerBg').classList.remove('hidden');
+}
+function closeDrawer() {
+  $('drawer').classList.add('hidden');
+  $('drawerBg').classList.add('hidden');
+  drawerProduct = null;
+}
+$('drawer').addEventListener('click', async e => {
+  if (e.target.closest('#drawerClose')) return closeDrawer();
+  if (e.target.closest('#drawerCopy')) return copyProducts([drawerProduct], e.target.closest('button'));
+  const b = e.target.closest('[data-copyval]');
+  if (b) {
+    const k = b.dataset.copyval;
+    const v = FIELD[k].price ? fmtPrice(drawerProduct[k], preset().price) : drawerProduct[k];
+    if (await copyText(String(v))) toast(`${FIELD[k].label} copié`);
+  }
+});
+$('drawerBg').addEventListener('click', closeDrawer);
+
+/* ===================== FENÊTRE COLONNES ===================== */
+function sampleProduct() {
+  return current[0] || (DATA && DATA.products[0]) || { libelle: 'Exemple', code: '01234', prix: 4.4, unite: 'unite' };
+}
+function renderModal() {
+  const pr = preset();
+  $('presetSel').innerHTML = Object.keys(settings.presets).map(n => `<option ${n === settings.active ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  $('btnPresetDel').disabled = Object.keys(settings.presets).length <= 1;
+  $('colChosen').innerHTML = pr.cols.map((k, i) => `
+    <div class="col-item" draggable="true" data-k="${k}">
+      <span class="grip">⋮⋮</span><span class="num">${i + 1}</span><span class="name">${esc(FIELD[k].label)}</span>
+      <button class="icon-btn" data-act="up" title="Monter">↑</button>
+      <button class="icon-btn" data-act="down" title="Descendre">↓</button>
+      <button class="icon-btn" data-act="rm" title="Retirer">✕</button>
+    </div>`).join('') || '<div class="empty" style="padding:30px 10px">Aucune colonne</div>';
+  $('colAvail').innerHTML = FIELDS.filter(f => !pr.cols.includes(f.key)).map(f =>
+    `<div class="col-item avail" data-k="${f.key}"><span class="name">+ ${esc(f.label)}</span></div>`).join('');
+  $('optPrice').value = pr.price;
+  $('optHeader').checked = pr.header;
+  const s = sampleProduct();
+  $('preview').textContent = pr.cols.length
+    ? (pr.header ? pr.cols.map(k => FIELD[k].label).join('  →  ') + '\n' : '') + pr.cols.map(k => cellValue(s, k, pr) || '(vide)').join('  →  ')
+    : '—';
+  saveSettings(); renderStatus();
+}
+function openModal() { renderModal(); $('modalBg').classList.remove('hidden'); }
+function closeModal() { $('modalBg').classList.add('hidden'); }
+
+$('btnColumns').addEventListener('click', openModal);
+$('btnModalClose').addEventListener('click', closeModal);
+$('modalBg').addEventListener('click', e => { if (e.target === $('modalBg')) closeModal(); });
+$('presetSel').addEventListener('change', e => { settings.active = e.target.value; renderModal(); });
+$('btnPresetNew').addEventListener('click', () => {
+  const name = (prompt('Nom du modèle (ex. Devis, Complet…) :', '') || '').trim();
+  if (!name) return;
+  settings.presets[name] = structuredClone(preset());
+  settings.active = name; renderModal();
+});
+$('btnPresetDel').addEventListener('click', () => {
+  if (Object.keys(settings.presets).length <= 1) return;
+  if (!confirm(`Supprimer le modèle « ${settings.active} » ?`)) return;
+  delete settings.presets[settings.active];
+  settings.active = Object.keys(settings.presets)[0]; renderModal();
+});
+$('optPrice').addEventListener('change', e => { preset().price = e.target.value; renderModal(); });
+$('optHeader').addEventListener('change', e => { preset().header = e.target.checked; renderModal(); });
+$('colAvail').addEventListener('click', e => {
+  const it = e.target.closest('[data-k]'); if (!it) return;
+  preset().cols.push(it.dataset.k); renderModal();
+});
+$('colChosen').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const cols = preset().cols, k = b.closest('[data-k]').dataset.k, i = cols.indexOf(k);
+  if (b.dataset.act === 'rm') cols.splice(i, 1);
+  else if (b.dataset.act === 'up' && i > 0) [cols[i - 1], cols[i]] = [cols[i], cols[i - 1]];
+  else if (b.dataset.act === 'down' && i < cols.length - 1) [cols[i + 1], cols[i]] = [cols[i], cols[i + 1]];
+  renderModal();
+});
+// Glisser-déposer pour réordonner
+let dragK = null;
+$('colChosen').addEventListener('dragstart', e => {
+  const it = e.target.closest('[data-k]'); if (!it) return;
+  dragK = it.dataset.k; it.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+});
+$('colChosen').addEventListener('dragend', () => { dragK = null; renderModal(); });
+$('colChosen').addEventListener('dragover', e => {
+  if (!dragK) return;
+  e.preventDefault();
+  document.querySelectorAll('#colChosen .drop-before').forEach(n => n.classList.remove('drop-before'));
+  const it = e.target.closest('[data-k]');
+  if (it && it.dataset.k !== dragK) it.classList.add('drop-before');
+});
+$('colChosen').addEventListener('drop', e => {
+  e.preventDefault();
+  if (!dragK) return;
+  const cols = preset().cols;
+  const it = e.target.closest('[data-k]');
+  cols.splice(cols.indexOf(dragK), 1);
+  if (it && it.dataset.k !== dragK) cols.splice(cols.indexOf(it.dataset.k), 0, dragK);
+  else cols.push(dragK);
+  dragK = null; renderModal();
+});
+
+/* ===================== CHARGEMENT DES FICHIERS ===================== */
+async function loadFiles(files) {
+  let catText = null, detText = null;
+  for (const f of files) {
+    const text = new TextDecoder('windows-1252').decode(await f.arrayBuffer());
+    const kind = Parser.detect(text);
+    if (kind === 'catalogue') catText = text;
+    else if (kind === 'detail') detText = text;
+  }
+  if (!catText) {
+    if (detText) alert('Il manque « Liste des articles.xml » : sélectionne les deux fichiers ensemble (Ctrl + clic).');
+    else alert('Fichier non reconnu. Choisis « Liste des articles.xml » et « Liste détaillée des articles.xml ».');
+    return;
+  }
+  toast('Lecture du catalogue…');
+  await new Promise(r => setTimeout(r, 30));
+  const detail = detText ? Parser.parseDetail(detText) : null;
+  const products = Parser.parseCatalogue(catText, detail);
+  products.forEach((p, i) => p.id = i);
+  DATA = { products, loadedAt: Date.now(), sources: { catalogue: true, detail: !!detText } };
+  start();
+  withTimeout(Store.set('data', DATA), 10000).catch(e => {
+    console.warn('Stockage impossible', e);
+    toast('Attention : le catalogue ne pourra pas être mémorisé dans ce navigateur');
+  });
+  toast(`${products.length.toLocaleString('fr-FR')} produits chargés`);
+}
+
+$('fileInput').addEventListener('change', e => { if (e.target.files.length) loadFiles([...e.target.files]); e.target.value = ''; });
+$('btnLoad').addEventListener('click', () => $('fileInput').click());
+$('btnLoad2').addEventListener('click', () => $('fileInput').click());
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $('drop').classList.add('over'); }
+}));
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+  e.preventDefault(); $('drop').classList.remove('over');
+  loadFiles([...e.dataTransfer.files]);
+});
+
+/* ===================== INTERACTIONS ===================== */
+let tSearch;
+$('q').addEventListener('input', e => {
+  clearTimeout(tSearch);
+  tSearch = setTimeout(() => {
+    state.query = e.target.value; state.limit = 150;
+    if (state.query && state.sort !== 'score') { state.sort = 'score'; $('sort').value = 'score'; }
+    render();
+    $('results').scrollTop = 0;
+  }, 90);
+});
+$('q').addEventListener('keydown', e => {
+  const max = Math.min(current.length, state.limit) - 1;
+  if (e.key === 'ArrowDown') { e.preventDefault(); state.cursor = Math.min(max, state.cursor + 1); moveCursor(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); state.cursor = Math.max(0, state.cursor - 1); moveCursor(); }
+  else if (e.key === 'Enter' && state.cursor >= 0 && current[state.cursor]) {
+    e.preventDefault();
+    const row = document.querySelector(`tr[data-id="${current[state.cursor].id}"]`);
+    copyProducts([current[state.cursor]], row && row.querySelector('.copy-btn'));
+  } else if (e.key === 'Escape') { e.target.value = ''; state.query = ''; render(); }
+});
+function moveCursor() {
+  document.querySelectorAll('tr.cursor').forEach(r => r.classList.remove('cursor'));
+  const p = current[state.cursor]; if (!p) return;
+  const row = document.querySelector(`tr[data-id="${p.id}"]`);
+  if (row) { row.classList.add('cursor'); row.scrollIntoView({ block: 'nearest' }); }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && view === 'catalogue' && document.activeElement !== $('q') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    e.preventDefault(); $('q').focus(); $('q').select();
+  } else if (e.key === 'Escape') { closeDrawer(); closeModal(); }
+});
+
+$('results').addEventListener('click', e => {
+  if (e.target.id === 'btnMore') { state.limit += 300; renderList(); return; }
+  if (e.target.id === 'checkAll') {
+    const shown = current.slice(0, state.limit);
+    shown.forEach(p => e.target.checked ? selection.add(p.id) : selection.delete(p.id));
+    renderList(); return;
+  }
+  const th = e.target.closest('th[data-sort]');
+  if (th) {
+    const s = th.dataset.sort;
+    state.sort = s === 'prix' ? (state.sort === 'prixAsc' ? 'prixDesc' : 'prixAsc') : s;
+    $('sort').value = state.sort; render(); return;
+  }
+  const copy = e.target.closest('[data-copy]');
+  const row = e.target.closest('tr[data-id]');
+  if (!row) return;
+  const p = DATA.products[+row.dataset.id];
+  if (copy) { copyProducts([p], copy); return; }
+  if (e.target.classList.contains('rowcheck') || e.target.closest('.c-check')) {
+    const cb = row.querySelector('.rowcheck');
+    if (e.target !== cb) cb.checked = !cb.checked;
+    cb.checked ? selection.add(p.id) : selection.delete(p.id);
+    row.classList.toggle('selected', cb.checked);
+    renderSel(); return;
+  }
+  openDrawer(p);
+});
+
+$('btnCopySel').addEventListener('click', e => {
+  const list = DATA.products.filter(p => selection.has(p.id));
+  // garder l'ordre d'affichage courant
+  const order = new Map(current.map((p, i) => [p.id, i]));
+  list.sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
+  copyProducts(list, e.target);
+});
+$('btnClearSel').addEventListener('click', () => { selection.clear(); renderList(); });
+
+$('catList').addEventListener('click', e => {
+  const it = e.target.closest('.cat-item'); if (!it) return;
+  const f = it.dataset.f, s = it.dataset.s || '';
+  if (!s && state.famille === f && !state.sous && f) state.famille = '';
+  else { state.famille = f; state.sous = s; }
+  if (!s) state.sous = '';
+  state.limit = 150; renderCats(); render();
+});
+const num = v => v === '' ? null : parseFloat(v);
+$('pMin').addEventListener('input', e => { state.pMin = num(e.target.value); render(); });
+$('pMax').addEventListener('input', e => { state.pMax = num(e.target.value); render(); });
+$('segFab').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.fab = b.dataset.v;
+  $('segFab').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+$('btnReset').addEventListener('click', () => {
+  Object.assign(state, { famille: '', sous: '', pMin: null, pMax: null, fab: '' });
+  $('pMin').value = ''; $('pMax').value = '';
+  $('segFab').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === ''));
+  renderCats(); render();
+});
+
+/* ===================== DÉMARRAGE ===================== */
+function start() {
+  buildIndex(DATA.products);
+  CODE_MAP = new Map(DATA.products.map(p => [p.codeNum, p]));
+  lvCache.clear();
+  $('welcome').classList.add('hidden');
+  renderStatus(); renderCats(); render();
+  showView(view);
+}
+
+/* ===================== ONGLETS ===================== */
+let view = localStorage.getItem('catalogue-view') === 'liste' ? 'liste' : 'catalogue';
+function showView(v) {
+  view = v;
+  localStorage.setItem('catalogue-view', v);
+  $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (!DATA) return;
+  $('app').classList.toggle('hidden', v !== 'catalogue');
+  $('listView').classList.toggle('hidden', v !== 'liste');
+  if (v === 'catalogue') $('q').focus();
+  else { lvRefresh(); if (!$('lvText').value) $('lvText').focus(); }
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
+
+/* ===================== VUE LISTE ===================== */
+let CODE_MAP = new Map();
+const lvCache = new Map();        // texte simplifié -> meilleurs résultats
+const lvOpen = new Set();         // lignes dont les alternatives sont dépliées
+const lvAltQuery = {};            // recherche libre saisie dans les alternatives, par ligne
+let lvRows = [];
+let listState = (() => {
+  try { const s = JSON.parse(localStorage.getItem('catalogue-list')); if (s && typeof s.text === 'string') return { text: s.text, picks: s.picks || {} }; } catch (e) {}
+  return { text: '', picks: {} };
+})();
+const saveList = () => localStorage.setItem('catalogue-list', JSON.stringify(listState));
+$('lvText').value = listState.text;
+
+function lvMatches(text) {
+  const k = Parser.fold(text);
+  if (!lvCache.has(k)) lvCache.set(k, (search(DATA.products, text) || []).slice(0, 30));
+  return lvCache.get(k);
+}
+
+// Sûr si le meilleur résultat est bon et nettement devant le suivant
+function lvConfidence(res) {
+  if (!res.length) return 'none';
+  const top = res[0].score, second = res[1] ? res[1].score : -1;
+  return top >= 0.85 && top - second >= 0.03 ? 'ok' : 'check';
+}
+
+function lvCompute() {
+  const lines = listState.text.split(/\r?\n/);
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  lvRows = lines.map(line => {
+    const t = line.split('\t')[0].trim(); // colonne Excel collée : on prend la première cellule
+    if (!t) return { empty: true };
+    const key = Parser.fold(t);
+    const res = lvMatches(t);
+    const pick = listState.picks[key];
+    let product = null, manual = false;
+    if (pick != null && CODE_MAP.has(pick)) { product = CODE_MAP.get(pick); manual = true; }
+    else if (res.length) product = res[0].p;
+    const conf = !product ? 'none' : manual ? 'manual' : lvConfidence(res);
+    return { text: t, key, res, product, manual, conf };
+  });
+}
+
+const TAGS = { manual: 'Choisi', check: 'À vérifier', none: 'Introuvable', ok: '' };
+
+function lvAltsHTML(i) {
+  const r = lvRows[i];
+  const q = lvAltQuery[i];
+  const list = q ? (search(DATA.products, q) || []).slice(0, 10) : r.res.slice(0, 8);
+  let html = list.map(({ p }) => `
+    <div class="lv-alt ${r.product && p.id === r.product.id ? 'current' : ''}" data-pick="${p.codeNum}">
+      <span>${highlight(p.libelle, q || r.text)}<span class="sub">${esc([p.famille, p.sousFamille].filter(Boolean).join(' › '))}</span></span>
+      <span class="c">${esc(p.code)}</span>
+      <span class="pr">${esc(displayPrice(p.prix))}</span>
+    </div>`).join('');
+  if (!list.length) html = '<div class="lv-meta" style="padding:6px 8px">Aucun résultat</div>';
+  if (r.manual) html += '<button class="lv-reset" data-reset="1">↺ Revenir au choix automatique</button>';
+  return html;
+}
+
+function lvRowHTML(r, i) {
+  if (r.empty) return `<div class="lv-row empty"><div class="lv-num">${i + 1}</div><div>ligne vide</div><div></div><div></div></div>`;
+  const p = r.product;
+  const open = lvOpen.has(i);
+  return `<div class="lv-row conf-${r.conf}" data-i="${i}">
+    <div class="lv-num">${i + 1}</div>
+    <div>
+      <div class="lv-typed">« ${esc(r.text)} »${TAGS[r.conf] ? `<span class="lv-tag">${TAGS[r.conf]}</span>` : ''}</div>
+      ${p ? `<div class="lv-prod" data-drawer="${p.id}">
+          <div class="lib">${highlight(p.libelle, r.text)}</div>
+          <div class="lv-meta">${esc([p.code, p.unite, [p.famille, p.sousFamille].filter(Boolean).join(' › ')].filter(Boolean).join(' · '))}</div>
+        </div>` : '<div class="lv-none">Aucun produit trouvé</div>'}
+      <button class="lv-toggle" data-toggle="1">${open ? '▴ Masquer' : `▾ ${p ? 'Autres correspondances' : 'Chercher le produit'}`}</button>
+      ${open ? `<div class="lv-alts">
+          <input type="search" class="lv-altq" placeholder="Chercher un autre produit…" value="${esc(lvAltQuery[i] || '')}">
+          <div class="lv-alt-list" id="lvAlts${i}">${lvAltsHTML(i)}</div>
+        </div>` : ''}
+    </div>
+    <div class="lv-price">${p ? esc(displayPrice(p.prix)) + (p.unite ? `<small>${esc(p.unite)}</small>` : '') : ''}</div>
+    <div class="lv-act">${p ? `<button class="copy-btn" data-copyrow="1" title="Copier pour Excel">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copier</button>` : ''}</div>
+  </div>`;
+}
+
+function lvRender() {
+  const rows = lvRows.filter(r => !r.empty);
+  const c = k => rows.filter(r => r.conf === k).length;
+  const ok = c('ok') + c('manual'), check = c('check'), none = c('none');
+  $('lvLines').textContent = rows.length ? `${rows.length} produit${rows.length > 1 ? 's' : ''}` : '';
+  $('lvCount').innerHTML = rows.length ? `
+    <span class="lv-stat"><b>${rows.length}</b>&nbsp;ligne${rows.length > 1 ? 's' : ''}</span>
+    <span class="lv-stat" style="color:#2f6b4f">● ${ok} sûr${ok > 1 ? 's' : ''}</span>
+    <span class="lv-stat" style="color:#9a6a12">● ${check} à vérifier</span>
+    <span class="lv-stat" style="color:#a4402a">● ${none} introuvable${none > 1 ? 's' : ''}</span>` : '';
+  $('lvCopyAll').disabled = !rows.length;
+  $('lvList').innerHTML = lvRows.length ? lvRows.map(lvRowHTML).join('')
+    : '<div class="lv-empty-state">Écris ou colle une liste de produits à gauche,<br>un par ligne. Les correspondances s\'affichent ici.</div>';
+}
+
+function lvRefresh() { if (DATA) { lvCompute(); lvRender(); } }
+
+let lvTimer;
+$('lvText').addEventListener('input', e => {
+  clearTimeout(lvTimer);
+  lvTimer = setTimeout(() => {
+    listState.text = e.target.value;
+    // on oublie les choix manuels des lignes qui n'existent plus
+    const keys = new Set(listState.text.split(/\r?\n/).map(l => Parser.fold(l.split('\t')[0])));
+    for (const k of Object.keys(listState.picks)) if (!keys.has(k)) delete listState.picks[k];
+    lvOpen.clear();
+    for (const k of Object.keys(lvAltQuery)) delete lvAltQuery[k];
+    saveList(); lvRefresh();
+  }, 250);
+});
+$('lvClear').addEventListener('click', () => {
+  if (listState.text && !confirm('Vider la liste ?')) return;
+  listState = { text: '', picks: {} };
+  $('lvText').value = ''; lvOpen.clear();
+  saveList(); lvRefresh(); $('lvText').focus();
+});
+$('lvCopyAll').addEventListener('click', async e => {
+  const list = lvRows.map(r => r.empty ? null : r.product);
+  if (await copyText(rowsToTSV(list))) {
+    flash(e.target);
+    const miss = list.filter(p => !p).length;
+    toast(`${list.length} lignes copiées${miss ? ` (dont ${miss} vide${miss > 1 ? 's' : ''})` : ''}, colle dans Excel (Ctrl+V)`);
+  } else toast('La copie a échoué');
+});
+
+$('lvList').addEventListener('click', e => {
+  const row = e.target.closest('.lv-row[data-i]'); if (!row) return;
+  const i = +row.dataset.i, r = lvRows[i];
+  if (e.target.closest('[data-toggle]')) {
+    lvOpen.has(i) ? lvOpen.delete(i) : lvOpen.add(i);
+    lvRender();
+    if (lvOpen.has(i)) { const inp = document.querySelector(`.lv-row[data-i="${i}"] .lv-altq`); if (inp && !r.product) inp.focus(); }
+    return;
+  }
+  const alt = e.target.closest('[data-pick]');
+  if (alt) {
+    listState.picks[r.key] = +alt.dataset.pick;
+    lvOpen.delete(i); delete lvAltQuery[i];
+    saveList(); lvRefresh(); return;
+  }
+  if (e.target.closest('[data-reset]')) {
+    delete listState.picks[r.key];
+    lvOpen.delete(i); delete lvAltQuery[i];
+    saveList(); lvRefresh(); return;
+  }
+  const copy = e.target.closest('[data-copyrow]');
+  if (copy && r.product) { copyProducts([r.product], copy); return; }
+  const d = e.target.closest('[data-drawer]');
+  if (d) openDrawer(DATA.products[+d.dataset.drawer]);
+});
+let lvAltTimer;
+$('lvList').addEventListener('input', e => {
+  if (!e.target.classList.contains('lv-altq')) return;
+  const i = +e.target.closest('.lv-row').dataset.i;
+  clearTimeout(lvAltTimer);
+  lvAltTimer = setTimeout(() => {
+    lvAltQuery[i] = e.target.value.trim();
+    $('lvAlts' + i).innerHTML = lvAltsHTML(i); // sans tout redessiner, pour garder le curseur dans le champ
+  }, 150);
+});
+
+(async () => {
+  try { DATA = await withTimeout(Store.get('data'), 4000); } catch (e) { DATA = null; }
+  if (DATA && DATA.products && DATA.products.length) start();
+  else { DATA = null; $('welcome').classList.remove('hidden'); renderStatus(); showView(view); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Exports du logiciel : données privées, jamais versionnées
+*.xml
+*.xlsx
+*.xls
+*.csv
