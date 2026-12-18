@@ -31,12 +31,12 @@
 
   /* Barre du haut */
   header.top {
-    display: flex; align-items: center; gap: 16px;
+    display: flex; align-items: center; gap: 14px;
     padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
   }
-  .brand { font-weight: 650; font-size: 16px; letter-spacing: -.01em; }
+  .brand { font-weight: 650; font-size: 16px; letter-spacing: -.01em; white-space: nowrap; }
   .brand span { color: var(--accent); }
-  .status { color: var(--muted); font-size: 12.5px; }
+  .status { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; }
   .spacer { flex: 1; }
   .btn {
     display: inline-flex; align-items: center; gap: 6px;
@@ -50,7 +50,8 @@
   .btn.ghost:hover { background: #efeee9; }
   .btn.small { padding: 4px 9px; font-size: 12.5px; }
   .btn:disabled { opacity: .45; cursor: default; }
-  .preset-chip { font-size: 12px; color: var(--muted); }
+  .preset-chip { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 1400px) { .preset-chip { display: none; } }
   .preset-chip b { color: var(--ink); font-weight: 600; }
 
   /* Zone principale */
@@ -222,8 +223,9 @@
   .lang svg { width: 22px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 
   /* Onglets */
-  .tabs { display: flex; gap: 2px; background: #efeee9; padding: 3px; border-radius: 9px; }
-  .tabs button { border: 0; background: transparent; padding: 5px 14px; border-radius: 7px; font-size: 13.5px; color: var(--muted); }
+  .tabs { display: flex; gap: 2px; background: #efeee9; padding: 3px; border-radius: 9px; flex-shrink: 0; }
+  .tabs button { white-space: nowrap; border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-size: 13.5px; color: var(--muted); }
+  .tabs .tab-sep { width: 1px; background: #d3d0c7; margin: 5px 6px; }
   .tabs button.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 
   /* Vue Liste */
@@ -282,6 +284,83 @@
   .lv-reset { border: 0; background: transparent; color: var(--accent); font-size: 12px; padding: 6px 8px; }
   .lv-empty-state { text-align: center; color: var(--muted); padding: 70px 20px; line-height: 1.6; }
 
+  /* Vue Matériel */
+  .matview { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .mat-files { display: flex; gap: 12px; padding: 18px 28px 6px; flex-wrap: wrap; align-items: center; }
+  .mat-file {
+    display: flex; gap: 16px; align-items: center; justify-content: space-between; min-width: 320px;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #c4553a;
+    border-radius: 10px; padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .mat-file.ok { border-left-color: #3f8f63; }
+  .mat-file-t { font-weight: 600; }
+  .mat-file-i { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .mat-legend { margin-left: auto; display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #d8d5cc; vertical-align: -3px; margin-right: 5px; }
+  .mat-toolbar { padding: 8px 28px 10px; }
+  .mat-body { flex: 1; overflow-y: auto; padding: 0 28px 28px; }
+  .mat-table { margin-bottom: 24px; }
+  .mat-table h3 { margin: 4px 0 8px; font-size: 14.5px; }
+  .mat-table h3 span { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  table.mat tbody tr { cursor: default; }
+  table.mat tbody tr:hover td { background: transparent; }
+  table.mat .c-qte { width: 52px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+  table.mat .c-code { width: 120px; }
+  table.mat .c-prix { width: 120px; font-weight: 400; }
+  table.mat .c-match { width: 42%; }
+  .mat-in { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-variant-numeric: tabular-nums; outline: 0; }
+  .c-prix .mat-in { text-align: right; }
+  .mat-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,107,79,.15); }
+  .mat-in.auto { background: #eaf4ee; border-color: #cfe3d6; }
+  .mat-in.check, .sw.check { background: #ffe066; border-color: #e8c840; }
+  .mat-in.bad, .sw.bad { background: #ffb3c7; border-color: #ef8fa8; }
+  .sw.auto { background: #eaf4ee; }
+  .mat-in.missing, .sw.missing { background: #ffb066; border-color: #e89440; }
+  .mat-in.manual { border-color: var(--accent); }
+  .mat-choices { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 5px; font-size: 12px; color: var(--muted); }
+  .mat-chip { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 2px 9px; font-size: 12px;
+    max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mat-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .mat-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .mat-kind { border: 0; border-radius: 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    padding: 1px 6px; margin-top: 5px; background: #eceae4; color: var(--muted); }
+  .mat-kind.presta { background: #e4ecf7; color: #3a5a85; }
+  .mat-kind:hover { outline: 1px solid currentColor; }
+  .mat-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .mat-note.warn { color: #a4402a; }
+  tr.mat-alts-row td { background: #fcfbf9; padding-top: 4px; }
+  .mat-alts select { border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; background: var(--panel); margin: 0 14px 6px 6px; max-width: 360px; }
+
+  .grille-warn { margin: 14px 28px 0; padding: 9px 14px; border-radius: 9px; background: #fbf0d9; color: #7a5410;
+    border: 1px solid #f0dcae; font-size: 13px; }
+  .grille-warn a { color: #7a5410; font-weight: 600; margin-left: 6px; cursor: pointer; }
+  .gr-head { padding: 18px 28px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .gr-head h2 { margin: 0; font-size: 16px; }
+  .gr-head span { color: var(--muted); font-size: 12.5px; }
+  .gr-toolbar { padding-top: 12px !important; }
+  .lv-alt-h { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 8px 8px 3px; }
+  .mat-wrap { display: flex; gap: 16px; align-items: flex-start; }
+  .mat-wrap table { flex: 1; min-width: 0; }
+  .mat-imgs { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 8px; }
+  .mat-imgs img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; box-shadow: var(--shadow); }
+  .zoom-bg { position: fixed; inset: 0; z-index: 40; background: rgba(20,24,21,.75); display: flex; align-items: center; justify-content: center; padding: 30px; cursor: zoom-out; }
+  .zoom-bg img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+
+  /* Vue Grille des coloris */
+  .grilleview { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .gr-toolbar { padding: 18px 28px 12px; }
+  .gr-search { width: 420px; border-radius: 10px; }
+  .gr-search input { padding: 9px 12px; font-size: 14px; }
+  .gr-body { flex: 1; overflow: auto; padding: 0 28px 28px; }
+  table.gr { width: auto; min-width: 100%; }
+  table.gr tbody tr { cursor: default; }
+  table.gr td { padding: 7px 10px; white-space: nowrap; }
+  table.gr tr.gr-first td { border-top: 1px solid var(--line); }
+  table.gr td.num, table.gr th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.gr td.muted { color: var(--muted); }
+  table.gr td.gr-note { white-space: normal; min-width: 220px; max-width: 300px; color: var(--muted); font-size: 12.5px; }
+  table.gr .gr-code { color: var(--accent); cursor: pointer; text-decoration: underline dotted; }
+
   .toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
     background: #1f2420; color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13.5px;
@@ -295,8 +374,11 @@
 <header class="top">
   <div class="brand" data-i18n-html="brand">Catalogue <span>articles</span></div>
   <nav class="tabs" id="tabs">
-    <button data-view="catalogue" class="on" data-i18n="tabCatalogue">Catalogue</button>
+    <button data-view="catalogue" class="on" data-i18n="tabCatalogue">Catalogue articles</button>
+    <button data-view="grille" data-i18n="tabGrille" data-i18n-title="grTitle">Grille coloris &amp; stickage</button>
+    <span class="tab-sep"></span>
     <button data-view="liste" data-i18n="tabList">Liste</button>
+    <button data-view="materiel" data-i18n="tabMat">Compléter un Excel</button>
   </nav>
   <div class="status" id="status"></div>
   <div class="spacer"></div>
@@ -340,11 +422,13 @@
       <input type="number" id="pMax" placeholder="max" min="0" step="0.01">
     </div>
 
+    <div id="fabBlock">
     <div class="f-title" data-i18n="fOrigin">Origine</div>
     <div class="seg" id="segFab">
       <button data-v="" class="on" data-i18n="segAll">Tous</button>
       <button data-v="Fab." data-i18n="segFab">Fabriqué</button>
       <button data-v="Ach." data-i18n="segAch">Acheté</button>
+    </div>
     </div>
 
     <div style="margin-top:22px"><button class="btn small ghost" id="btnReset" data-i18n="btnReset">Réinitialiser les filtres</button></div>
@@ -388,6 +472,7 @@
     <div class="lv-foot"><span id="lvLines"></span><button class="btn small ghost" id="lvClear" data-i18n="lvClear">Vider la liste</button></div>
   </section>
   <section class="lv-results">
+    <div class="grille-warn hidden" data-warn="1"></div>
     <div class="toolbar lv-toolbar">
       <span id="lvCount"></span>
       <span class="spacer"></span>
@@ -396,6 +481,37 @@
     <div class="lv-list" id="lvList"></div>
   </section>
 </div>
+
+<!-- Vue Matériel : compléter un fichier Excel de matériel (catalogue + grille des coloris) -->
+<div class="matview hidden" id="matView">
+  <div class="grille-warn hidden" data-warn="1"></div>
+  <div class="mat-files" id="matFiles"></div>
+  <div class="toolbar mat-toolbar">
+    <span id="matCount"></span>
+    <span class="spacer"></span>
+    <button class="btn small primary" id="matExport" data-i18n="matExport">Télécharger l'Excel complété</button>
+  </div>
+  <div class="mat-body" id="matBody"></div>
+  <input type="file" id="matInput" accept=".xlsx" multiple class="hidden">
+</div>
+
+<!-- Vue Grille des coloris -->
+<div class="grilleview hidden" id="grilleView">
+  <div class="gr-head"><h2 data-i18n="grTitle">Grille tarifaire changement de coloris et stickage</h2><span id="grFile"></span></div>
+  <div class="toolbar gr-toolbar">
+    <div class="search gr-search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="grQ" type="search" data-i18n-ph="grFilterPh" placeholder="Filtrer : article, coloris, code…" autocomplete="off" spellcheck="false">
+    </div>
+    <span id="grCount"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="grLoad" data-i18n="grLoad">Charger la grille…</button>
+  </div>
+  <div class="gr-body" id="grBody"></div>
+</div>
+
+<!-- Photo agrandie -->
+<div class="zoom-bg hidden" id="zoom"><img id="zoomImg" alt=""></div>
 
 <!-- Fiche détail -->
 <div class="drawer-bg hidden" id="drawerBg"></div>
@@ -453,7 +569,8 @@
 
    Interface d'un lecteur :
      id, name, encoding (pour décoder les fichiers)
-     files : [{ role, label, required, detect(texte) -> bool }]
+     files : [{ role, label, required, hidden, detect(texte) -> bool }]
+       (hidden : fichier accepté mais ni proposé à l'accueil ni signalé s'il manque)
      parse({ role: texte, ... }) -> produits
 */
 /* READERS-START */
@@ -515,7 +632,20 @@ const FtbeReader = (() => {
   function parseCatalogue(xml, detail) {
     const x = tokens(xml, true);
     const units = new Set();
-    if (detail) for (const r of detail.values()) if (r.unite) units.add(fold(r.unite));
+    if (detail) { for (const r of detail.values()) if (r.unite) units.add(fold(r.unite)); }
+    else {
+      // Sans liste détaillée : on reconnaît les unités dans le catalogue lui-même, parmi
+      // les textes qui suivent un prix (mot d'unité connu, ou court et fréquent).
+      const UNIT_RE = /^(unite|pax|portion|kg|btl|boite|piece|gramme|litre|lot|sachet|bouteille|carton|paquet|barquette|pot|plateau|forfait|heure|jour|metre|m2|cl|l)\b/;
+      const seen = new Map();
+      for (let i = 0; i < x.length - 2; i++) {
+        if (x[i].k === 'TEXT' && /^\d{1,3}( \d{3})?$/.test(x[i].v) && /€$/.test(x[i + 1].v) && x[i + 2].k === 'TEXT') {
+          const f = fold(x[i + 2].v);
+          seen.set(f, (seen.get(f) || 0) + 1);
+        }
+      }
+      for (const [f, n] of seen) if (UNIT_RE.test(f) || n >= 3 && f.length <= 15) units.add(f);
+    }
     const isHdr = (arr, k) => arr[k] && arr[k].v === 'Libellé' && arr[k + 1] && arr[k + 1].v === 'Descriptif';
     const isInfo = t => t.k === 'TEXT' && /^-\s*\d/.test(t.v);
     const anchors = [];
@@ -632,7 +762,7 @@ const FtbeReader = (() => {
     encoding: 'windows-1252',
     files: [
       { role: 'catalogue', label: 'Liste des articles.xml', required: true, detect: t => t.includes('Prix Vente HT') },
-      { role: 'detail', label: 'Liste détaillée des articles.xml', required: false, detect: t => t.includes('LibelleArt') },
+      { role: 'detail', label: 'Liste détaillée des articles.xml', required: false, hidden: true, detect: t => t.includes('LibelleArt') },
     ],
     parse(texts) {
       const detail = texts.detail ? parseDetail(texts.detail) : null;
@@ -671,11 +801,566 @@ async function readFiles(files) {
     if (!Object.keys(texts).length) continue;
     const missingReq = reader.files.filter(d => d.required && !texts[d.role]);
     if (missingReq.length) { partial = partial || { error: 'missing', reader, missing: missingReq }; continue; }
-    return { reader, texts, missing: reader.files.filter(d => !texts[d.role]) };
+    return { reader, texts, missing: reader.files.filter(d => !d.hidden && !texts[d.role]) };
   }
   return partial || { error: 'unknown' };
 }
 /* READERS-END */
+
+/* MATERIEL-START */
+/* ===================== FICHIERS EXCEL (.xlsx) =====================
+   Un .xlsx est une archive zip de fichiers XML. On ne lit que la première feuille, et à
+   l'écriture on ne modifie que les cellules nécessaires : le reste (photos, mise en forme…)
+   est recopié octet pour octet. */
+const Zip = (() => {
+  const CRC = new Uint32Array(256).map((_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = u8 => {
+    let c = 0xffffffff;
+    for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const pipe = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+
+  function read(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf);
+    let e = u8.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('Pas un fichier zip');
+    const n = dv.getUint16(e + 10, true);
+    let p = dv.getUint32(e + 16, true);
+    const entries = [];
+    for (let i = 0; i < n; i++) {
+      const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true), csize = dv.getUint32(p + 20, true);
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      entries.push({
+        name: new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)),
+        method: dv.getUint16(p + 10, true), crc: dv.getUint32(p + 16, true),
+        usize: dv.getUint32(p + 24, true), raw: u8.subarray(start, start + csize),
+      });
+      p += 46 + nl + xl + cl;
+    }
+    return entries;
+  }
+  const inflate = e => e.method === 0 ? Promise.resolve(e.raw) : pipe(e.raw, new DecompressionStream('deflate-raw'));
+
+  // entries : { name, data } (nouveau contenu) ou une entrée lue telle quelle
+  async function write(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let off = 0;
+    for (const f of entries) {
+      let { method, crc, usize, raw: body } = f;
+      if (f.data) { usize = f.data.length; crc = crc32(f.data); body = await pipe(f.data, new CompressionStream('deflate-raw')); method = 8; }
+      const name = enc.encode(f.name);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+      h.setUint16(8, method, true); h.setUint16(12, 33, true); h.setUint32(14, crc, true);
+      h.setUint32(18, body.length, true); h.setUint32(22, usize, true); h.setUint16(26, name.length, true);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, method, true); c.setUint16(14, 33, true); c.setUint32(16, crc, true);
+      c.setUint32(20, body.length, true); c.setUint32(24, usize, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, off, true);
+      parts.push(h, name, body); central.push(c, name);
+      off += 30 + name.length + body.length;
+    }
+    const size = central.reduce((s, x) => s + x.byteLength, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, off, true);
+    return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  return { read, inflate, write };
+})();
+
+const Xlsx = (() => {
+  const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const colNum = s => [...s].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+  const colName = n => { let s = ''; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - 1 - m) / 26; } return s; };
+  const parseRef = ref => { const m = /^([A-Z]+)(\d+)$/.exec(ref); return m && { c: colNum(m[1]), r: +m[2] }; };
+  const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)];
+  const kids = (node, tag) => [...node.children].filter(e => e.localName === tag);
+  const xmlText = doc => {
+    const s = new XMLSerializer().serializeToString(doc);
+    return s.startsWith('<?xml') ? s : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + s;
+  };
+
+  async function open(buf) {
+    const entries = Zip.read(buf);
+    const byName = new Map(entries.map(e => [e.name, e]));
+    const text = async name => byName.has(name) ? new TextDecoder().decode(await Zip.inflate(byName.get(name))) : null;
+    const parse = s => new DOMParser().parseFromString(s, 'application/xml');
+
+    // Première feuille du classeur
+    const wb = parse(await text('xl/workbook.xml'));
+    const rid = all(wb, 'sheet')[0].getAttributeNS(REL_NS, 'id');
+    const rels = parse(await text('xl/_rels/workbook.xml.rels'));
+    let target = all(rels, 'Relationship').find(r => r.getAttribute('Id') === rid).getAttribute('Target');
+    const sheetPath = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
+    const sheet = parse(await text(sheetPath));
+    const stylesText = await text('xl/styles.xml');
+    const styles = stylesText && parse(stylesText);
+
+    const sstText = await text('xl/sharedStrings.xml');
+    const sst = sstText ? all(parse(sstText), 'si').map(si =>
+      all(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')) : [];
+
+    // Valeurs des cellules (valeur calculée pour les formules)
+    const values = new Map();
+    let maxRow = 0, maxCol = 0;
+    for (const c of all(sheet, 'c')) {
+      const ref = parseRef(c.getAttribute('r') || ''); if (!ref) continue;
+      const type = c.getAttribute('t'), v = kids(c, 'v')[0];
+      let val = null;
+      if (type === 's') val = v ? sst[+v.textContent] : null;
+      else if (type === 'inlineStr') val = all(c, 't').map(t => t.textContent).join('');
+      else if (type === 'str' || type === 'e') val = v ? v.textContent : null;
+      else if (type === 'b') val = v ? v.textContent === '1' : null;
+      else if (v) val = parseFloat(v.textContent);
+      if (val === null || val === '') continue;
+      values.set(ref.r + ',' + ref.c, val);
+      maxRow = Math.max(maxRow, ref.r); maxCol = Math.max(maxCol, ref.c);
+    }
+    const merges = all(sheet, 'mergeCell').map(m => {
+      const [a, b] = m.getAttribute('ref').split(':').map(parseRef);
+      return { r1: a.r, c1: a.c, r2: b.r, c2: b.c };
+    });
+    const get = (r, c) => values.has(r + ',' + c) ? values.get(r + ',' + c) : null;
+    // Valeur d'une cellule, ou de la cellule fusionnée qui la recouvre
+    const getMerged = (r, c) => {
+      const m = merges.find(m => r >= m.r1 && r <= m.r2 && c >= m.c1 && c <= m.c2);
+      return m ? get(m.r1, m.c1) : get(r, c);
+    };
+
+    // --- Écriture ---
+    const NS = sheet.documentElement.namespaceURI;
+    const fillCache = new Map();
+    function styleWithFill(s, argb) {
+      const key = s + '|' + argb;
+      if (fillCache.has(key)) return fillCache.get(key);
+      const SNS = styles.documentElement.namespaceURI;
+      const fills = all(styles, 'fills')[0], xfs = all(styles, 'cellXfs')[0];
+      const fill = styles.createElementNS(SNS, 'fill');
+      const pf = styles.createElementNS(SNS, 'patternFill'); pf.setAttribute('patternType', 'solid');
+      const fg = styles.createElementNS(SNS, 'fgColor'); fg.setAttribute('rgb', argb);
+      const bg = styles.createElementNS(SNS, 'bgColor'); bg.setAttribute('indexed', '64');
+      pf.append(fg, bg); fill.append(pf); fills.append(fill);
+      fills.setAttribute('count', kids(fills, 'fill').length);
+      const list = kids(xfs, 'xf');
+      const xf = (list[s] || list[0]).cloneNode(true);
+      xf.setAttribute('fillId', kids(fills, 'fill').length - 1); xf.setAttribute('applyFill', '1');
+      xfs.append(xf); xfs.setAttribute('count', list.length + 1);
+      fillCache.set(key, list.length);
+      return list.length;
+    }
+    function cellEl(r, c) {
+      const data = all(sheet, 'sheetData')[0];
+      let row = kids(data, 'row').find(e => +e.getAttribute('r') === r);
+      if (!row) {
+        row = sheet.createElementNS(NS, 'row'); row.setAttribute('r', r);
+        data.insertBefore(row, kids(data, 'row').find(e => +e.getAttribute('r') > r) || null);
+      }
+      const ref = colName(c) + r;
+      let cell = kids(row, 'c').find(e => e.getAttribute('r') === ref);
+      if (!cell) {
+        cell = sheet.createElementNS(NS, 'c'); cell.setAttribute('r', ref);
+        const s = row.getAttribute('s'); if (s && row.getAttribute('customFormat') === '1') cell.setAttribute('s', s);
+        row.insertBefore(cell, kids(row, 'c').find(e => parseRef(e.getAttribute('r')).c > c) || null);
+      }
+      return cell;
+    }
+    // value : undefined = ne pas toucher à la valeur ; argb : couleur de fond (ex. FFFFFF00)
+    function set(r, c, value, argb) {
+      const cell = cellEl(r, c);
+      if (value !== undefined) {
+        while (cell.firstChild) cell.removeChild(cell.firstChild);
+        cell.removeAttribute('t');
+        if (typeof value === 'number') {
+          const v = sheet.createElementNS(NS, 'v'); v.textContent = String(value); cell.append(v);
+        } else if (value != null && value !== '') {
+          cell.setAttribute('t', 'inlineStr');
+          const is = sheet.createElementNS(NS, 'is'), tt = sheet.createElementNS(NS, 't');
+          tt.textContent = value; is.append(tt); cell.append(is);
+        }
+      }
+      if (argb && styles) cell.setAttribute('s', styleWithFill(+(cell.getAttribute('s') || 0), argb));
+    }
+    async function save() {
+      const enc = new TextEncoder();
+      const changed = { [sheetPath]: enc.encode(xmlText(sheet)) };
+      if (styles) changed['xl/styles.xml'] = enc.encode(xmlText(styles));
+      return Zip.write(entries.map(e => changed[e.name] ? { name: e.name, data: changed[e.name] } : e));
+    }
+    // Photos de la feuille : ligne/colonne d'ancrage, octets de l'image et recadrage (fractions 0-1)
+    const resolve = (base, target) => {
+      if (target.startsWith('/')) return target.slice(1);
+      const out = base.split('/').slice(0, -1);
+      for (const part of target.split('/')) part === '..' ? out.pop() : part !== '.' && out.push(part);
+      return out.join('/');
+    };
+    const relsOf = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
+    async function images() {
+      const sr = await text(relsOf(sheetPath)); if (!sr) return [];
+      const dr = all(parse(sr), 'Relationship').find(r => /\/drawing$/.test(r.getAttribute('Type')));
+      if (!dr) return [];
+      const dPath = resolve(sheetPath, dr.getAttribute('Target'));
+      const dText = await text(dPath), drText = await text(relsOf(dPath));
+      if (!dText || !drText) return [];
+      const drawing = parse(dText), drels = all(parse(drText), 'Relationship');
+      const out = [];
+      for (const anchor of [...drawing.documentElement.children]) {
+        const pic = all(anchor, 'pic')[0], blip = pic && all(pic, 'blip')[0];
+        const rel = blip && drels.find(r => r.getAttribute('Id') === blip.getAttributeNS(REL_NS, 'embed'));
+        const from = all(anchor, 'from')[0];
+        if (!rel || !from) continue;
+        const path = resolve(dPath, rel.getAttribute('Target'));
+        if (!byName.has(path)) continue;
+        const sr2 = all(pic, 'srcRect')[0];
+        const cut = k => Math.max(0, (sr2 && +sr2.getAttribute(k)) || 0) / 100000;
+        const ext = path.split('.').pop().toLowerCase();
+        out.push({
+          row: +all(from, 'row')[0].textContent + 1, col: +all(from, 'col')[0].textContent + 1,
+          blob: new Blob([await Zip.inflate(byName.get(path))], { type: 'image/' + (ext === 'jpg' ? 'jpeg' : ext) }),
+          crop: { l: cut('l'), t: cut('t'), r: cut('r'), b: cut('b') },
+        });
+      }
+      return out;
+    }
+    return { get, getMerged, maxRow, maxCol, set, save, images };
+  }
+  return { open };
+})();
+
+/* ===================== GRILLE TARIFAIRE DES COLORIS =====================
+   En-tête : Article | (partie) | Coloris de base | FTBE | Changement de coloris (Peinture,
+   Lackfolie…) | Stickers (texte « Pose : 31,50€ »). Les cellules fusionnées s'appliquent
+   à toutes les lignes qu'elles couvrent. */
+// fold() sur une valeur de cellule (texte, nombre ou vide)
+const sfold = v => fold(v == null ? '' : String(v));
+const normTech = s => fold(s).replace(/vynile/g, 'vinyle');
+const isGrilleSheet = x => {
+  for (let r = 1; r <= Math.min(x.maxRow, 30); r++)
+    for (let c = 1; c <= x.maxCol; c++) if (sfold(x.get(r, c)).includes('changement de coloris')) return true;
+  return false;
+};
+function parseGrille(x) {
+  let hr = 0, cArt = 0, cCode = 0, cCol = 0, cChg = 0, cStk = 0;
+  for (let r = 1; r <= x.maxRow && !hr; r++) for (let c = 1; c <= x.maxCol; c++) {
+    const f = sfold(x.get(r, c));
+    if (f === 'ftbe' || f === 'code ftbe') { hr = r; cCode = c; }
+  }
+  if (!hr) return { entries: [], techs: [] };
+  for (let c = 1; c <= x.maxCol; c++) {
+    const f = sfold(x.get(hr, c));
+    if (f === 'article') cArt = c;
+    else if (f.startsWith('coloris')) cCol = c;
+    else if (f.startsWith('changement de coloris')) cChg = c;
+    else if (f.startsWith('sticker')) cStk = c;
+  }
+  // Techniques : sous-titres de « Changement de coloris », jusqu'à la colonne Stickers
+  const techs = [];
+  for (let c = cChg; cChg && c <= x.maxCol && (!cStk || c < cStk); c++) {
+    const v = x.get(hr + 1, c);
+    if (typeof v === 'string' && v.trim()) techs.push({ id: normTech(v), label: v.trim(), c });
+  }
+  const cPart = cArt && cArt + 1 < cCol ? cArt + 1 : 0;
+  const entries = [];
+  for (let r = hr + 2; r <= x.maxRow; r++) {
+    const article = String(x.getMerged(r, cArt) ?? '').trim();
+    const code = x.get(r, cCode);
+    if (!article) continue;
+    let part = cPart ? String(x.getMerged(r, cPart) ?? '').trim() : '';
+    if (fold(part) === fold(article)) part = '';
+    const prices = {};
+    for (const tq of techs) { const v = x.getMerged(r, tq.c); if (typeof v === 'number') prices[tq.id] = Math.round(v * 100) / 100; }
+    const stk = cStk ? String(x.getMerged(r, cStk) ?? '') : '';
+    const m = /pose\s*:?\s*(\d+(?:[.,]\d+)?)/i.exec(stk);
+    if (m) prices.pose = parseFloat(m[1].replace(',', '.'));
+    const cat = cArt > 1 ? String(x.getMerged(r, cArt - 1) ?? '').trim() : '';
+    entries.push({ row: r, cat, article, part, color: String(x.get(r, cCol) ?? '').trim(),
+      code: typeof code === 'number' ? code : parseInt(code, 10) || null, prices, stickers: stk.trim() });
+  }
+  return { entries, techs: techs.map(({ id, label }) => ({ id, label })) };
+}
+
+/* ===================== FICHIER MATÉRIEL =====================
+   Tableaux « Qté | Code FTBE | Article | PRIX », n'importe où dans la feuille. */
+function parseMateriel(x) {
+  const tables = [];
+  for (let r = 1; r <= x.maxRow; r++) for (let c = 1; c <= x.maxCol; c++) {
+    if (sfold(x.get(r, c)) !== 'qte') continue;
+    const col = {}; col.qte = c;
+    for (let cc = c + 1; cc <= Math.min(x.maxCol, c + 8); cc++) {
+      const f = sfold(x.get(r, cc));
+      if (!col.code && f.startsWith('code')) col.code = cc;
+      else if (!col.art && /^(article|designation|materiel)s?$/.test(f)) col.art = cc;
+      else if (!col.prix && f.startsWith('prix')) col.prix = cc;
+    }
+    if (!col.art) continue;
+    let title = '';
+    for (let rr = r - 1; rr >= Math.max(1, r - 4) && !title; rr--)
+      for (let cc = col.qte; cc <= (col.prix || col.art) && !title; cc++) { const v = x.get(rr, cc); if (typeof v === 'string' && v.trim()) title = v.trim(); }
+    const lines = [];
+    for (let rr = r + 1; rr <= x.maxRow; rr++) {
+      const text = String(x.get(rr, col.art) ?? '').trim(), qty = x.get(rr, col.qte);
+      if (!text && qty == null) break;
+      if (!text) continue;
+      lines.push({ row: rr, qty, text, code: col.code ? x.get(rr, col.code) : null, prix: col.prix ? x.get(rr, col.prix) : null });
+    }
+    tables.push({ title, row: r, col, lines });
+  }
+  return tables;
+}
+
+/* ===================== ANALYSE =====================
+   Objet : retrouvé dans le catalogue (code donné, sinon recherche approximative).
+   Prestation (peinture, habillage, pose de stickers…) : prix dans la grille, pour l'objet
+   de la ligne au-dessus. On ne remplace jamais une valeur saisie : on la signale si elle
+   ne correspond pas. */
+const COLORS = ['vert', 'verte', 'bleu', 'rouge', 'gris', 'grise', 'noir', 'noire', 'blanc', 'blanche', 'jaune', 'rose', 'orange',
+  'violet', 'marron', 'beige', 'dore', 'olive', 'taupe', 'corail', 'fushia', 'mauve', 'bordeaux', 'kaki', 'turquoise'];
+const nums = v => v == null ? [] : typeof v === 'number' ? [v]
+  : String(v).split(/\n/).map(s => parseFloat(s.replace(/[\s€]/g, '').replace(',', '.'))).filter(n => !isNaN(n));
+const close = (a, b) => Math.abs(a - b) < 0.015;
+
+function detectTech(text, techs) {
+  const toks = normTech(text).split(' ').filter(Boolean);
+  const has = w => tokScore(w, toks, true) >= 0.66;
+  for (const tq of techs) if (tq.id.split(' ').every(has)) return tq.id;
+  for (const tq of techs) if (tq.id !== 'peinture' && has(tq.id.split(' ')[0])) return tq.id;
+  if (has('sticker') || has('stickers')) return 'pose';
+  if (has('peinture') || toks.some(w => COLORS.includes(w))) return 'peinture';
+  return null;
+}
+// Technique nommée explicitement dans le texte (pour la Liste : « peinture duo de cube vert »)
+function explicitTech(text, techs) {
+  const toks = normTech(text).split(' ').filter(Boolean);
+  const has = w => tokScore(w, toks, true) >= 0.66;
+  for (const tq of techs) if (tq.id.split(' ').every(has)) return tq.id;
+  for (const tq of techs) if (has(tq.id.split(' ')[0])) return tq.id;
+  if (has('repeindre')) return 'peinture';
+  if (has('pose') || has('stickage')) return 'pose';
+  return null;
+}
+// Le texte sans les mots de prestation ni les couleurs : ce qui désigne l'objet
+const PRESTA_WORDS = ['mise', 'peinture', 'repeindre', 'pose', 'poser', 'sticker', 'stickers', 'stickage', 'habillage', 'changement',
+  'coloris', 'couleur', 'lackfolie', 'burlington', 'vinyle', 'brillant', 'mat', 'coton', 'gratte'];
+function objectWords(text) {
+  return normTech(text).split(' ').filter(w => w && !STOP.has(w) && !COLORS.includes(w)
+    && !PRESTA_WORDS.some(p => tokScore(w, [p], true) >= 0.66)).join(' ');
+}
+
+function autoKind(text, techs) {
+  const f = normTech(text);
+  if (/^(mise en peinture|peinture|pose|habillage|changement|repeindre)\b/.test(f)) return 'presta';
+  if (/^\d+ (grand|petit|gm|pm|mm)\b/.test(f) || /\bcomme (le |les )?buffets?\b/.test(f)) return 'presta';
+  const toks = f.split(' ');
+  if (techs.some(tq => tq.id !== 'peinture' && tokScore(tq.id.split(' ')[0], toks, true) >= 0.66)) return 'presta';
+  return 'objet';
+}
+
+// Couleur demandée dans le texte -> ligne de la grille de cette couleur (son code FTBE)
+const COLOR_FORMS = { blanche: 'blanc', verte: 'vert', grise: 'gris', noire: 'noir', doree: 'or', dore: 'or', vertes: 'vert', blancs: 'blanc' };
+const COLOR_QUALIF = ['olive', 'fonce', 'foncee', 'clair', 'claire', 'pastel', 'pale', 'canard', 'ciel', 'bleu', 'kaki', 'turquoise'];
+const normColor = w => COLOR_FORMS[w] || w;
+function colorEntry(text, group) {
+  const words = normTech(text).split(' ').filter(w => COLORS.includes(w) || COLOR_QUALIF.includes(w) || w === 'or');
+  const colors = [...new Set(words.map(normColor))];
+  if (!colors.length) return { note: 'colorNone' };
+  // « vert olive », « bleu gris », « vert + bleu » : pas une couleur de la grille à coup sûr
+  if (colors.length > 1) return { note: 'colorAmb', color: words.join(' ') };
+  const e = group.entries.find(x => normColor(fold(x.color)) === colors[0]);
+  return e && e.code ? { entry: e } : { note: 'colorMissing', color: words[0] };
+}
+
+// Versions colorées disponibles pour un objet de la grille : codes de la grille, puis articles
+// du catalogue dont le nom contient celui de l'objet et une couleur (ex. « Duo de cube rouge réhausses »)
+function colorChoices(group, products) {
+  const out = [];
+  for (const e of group.entries)
+    if (e.code && !out.some(x => x.code === e.code)) out.push({ code: e.code, label: e.color || String(e.code), colors: [normColor(fold(e.color))], src: 'grille' });
+  const toks = fold(group.libelle).split(' ').filter(w => w && !STOP.has(w));
+  for (const p of products) {
+    if (!p._lt || !toks.every(w => tokScore(w, p._lt, false) >= 0.8)) continue;
+    const colors = p._lt.filter(w => COLORS.includes(w) || w === 'or').map(normColor);
+    // Pas plus de 2 mots en plus du nom (taille, « avec cannage »…) : écarte kits et ensembles
+    const extra = p._lt.filter(w => !STOP.has(w) && !COLORS.includes(w) && w !== 'or' && !toks.some(k => tokScore(k, [w], false) >= 0.8));
+    if (extra.length > 2) continue;
+    if (colors.length && !out.some(x => x.code === p.codeNum)) out.push({ code: p.codeNum, label: p.libelle, colors, src: 'cat' });
+  }
+  return out.slice(0, 10);
+}
+
+// Groupes de la grille (article + partie) indexés pour la recherche approximative
+function grilleGroups(grille) {
+  if (grille._groups) return grille._groups;
+  const map = new Map();
+  for (const e of grille.entries) {
+    const k = e.article + '\u0000' + e.part;
+    if (!map.has(k)) map.set(k, { id: map.size, article: e.article, part: e.part, entries: [],
+      libelle: (e.article + ' ' + e.part).trim(), descriptif: '', note: '', famille: '', sousFamille: '', codeNum: -1 });
+    map.get(k).entries.push(e);
+  }
+  const groups = [...map.values()];
+  buildIndex(groups);
+  Object.defineProperty(grille, '_groups', { value: groups, enumerable: false });
+  return groups;
+}
+const groupPrice = (g, tech) => { for (const e of g.entries) if (e.prices[tech] != null) return e.prices[tech]; return null; };
+
+function analyseMateriel(tables, ctx) {
+  const { products, codeMap, grille, over = {} } = ctx;
+  const techs = grille ? grille.techs : [];
+  const groups = grille ? grilleGroups(grille) : [];
+  const choiceCache = new Map();
+  const out = [];
+  for (const tb of tables) {
+    let parent = null, prev = null;
+    for (const ln of tb.lines) {
+      const o = over[ln.row] || {};
+      const L = { ...ln, table: tb, auto: autoKind(ln.text, techs) };
+      L.kind = o.kind || L.auto;
+      const codeGiven = ln.code != null && String(ln.code).trim() !== '';
+      const prixGiven = nums(ln.prix).length > 0;
+      L.code = codeGiven ? { value: ln.code, src: 'user' } : { value: null, src: 'empty' };
+      L.prix = prixGiven ? { value: ln.prix, src: 'user' } : { value: null, src: 'empty' };
+      let expected = null, accepted = [], conf = 'none', sure = false;
+
+      if (L.kind === 'objet') {
+        let product = null;
+        if (codeGiven) {
+          const n = typeof ln.code === 'number' ? ln.code : /^\s*\d+\s*$/.test(ln.code) ? parseInt(ln.code, 10) : null;
+          product = n != null ? codeMap.get(n) : null;
+          if (!product) Object.assign(L.code, { flag: 'bad', note: n == null ? 'codeText' : 'codeUnknown' });
+          else {
+            const r = search([product], ln.text);
+            if (!(r && r.length && r[0].score >= 0.5)) Object.assign(L.code, { flag: 'bad', note: 'codeName' });
+            conf = 'given'; sure = true;
+          }
+        } else {
+          const res = ctx.find ? ctx.find(ln.text) : (search(products, ln.text) || []).slice(0, 30);
+          L.res = res;
+          if (o.pick != null && codeMap.has(o.pick)) { product = codeMap.get(o.pick); conf = 'manual'; sure = true; }
+          else if (res.length) {
+            product = res[0].p; conf = lvConfidence(res);
+            // Un prix déjà saisi qui ne correspond pas fait douter de la correspondance automatique
+            if (prixGiven && product.prix != null && !nums(ln.prix).every(v => close(v, product.prix))) { conf = 'check'; L.priceHint = true; }
+            sure = conf === 'ok';
+          }
+          // Si le prix saisi contredit la proposition, on ne l'écrit pas : elle reste affichée comme piste
+          L.code = product && !L.priceHint ? { value: product.codeNum, src: 'auto', flag: sure ? null : 'check' }
+            : { value: null, src: 'empty', flag: 'check', note: L.priceHint ? 'priceHint' : null };
+        }
+        L.match = { type: 'product', product, conf };
+        if (product && product.prix != null) { expected = product.prix; accepted = [expected]; }
+        parent = L; prev = L;
+      } else {
+        const tech = o.tech || detectTech(ln.text, techs);
+        let group = null;
+        if (o.group != null) { group = groups[o.group]; conf = 'manual'; }
+        else if (parent && grille) {
+          const pc = parent.code.value != null ? parseInt(parent.code.value, 10) : null;
+          const usable = g => !tech || groupPrice(g, tech) != null;
+          const byCode = pc ? groups.filter(g => usable(g) && g.entries.some(e => e.code === pc)) : [];
+          // Code de l'objet : sûr s'il a été saisi ou retrouvé avec certitude
+          if (byCode.length) { group = byCode[0]; conf = parent.code.flag ? 'check' : 'ok'; }
+          else {
+            const q = parent.match && parent.match.product && parent.match.conf !== 'none' ? parent.match.product.libelle : parent.text;
+            let res = (search(groups, parent.text) || []).concat(q !== parent.text ? search(groups, q) || [] : []);
+            res = res.filter(r => usable(r.p)).sort((a, b) => b.score - a.score);
+            res = res.filter((r, i) => res.findIndex(s => s.p === r.p) === i);
+            if (res.length) { group = res[0].p; conf = lvConfidence(res); }
+          }
+        }
+        L.match = { type: 'grille', group, tech, conf, parent };
+        if (group && tech) {
+          expected = groupPrice(group, tech);
+          accepted = expected != null ? [expected] : [];
+          // Peinture d'un article en plusieurs parties (base + plateau) : on propose le total
+          const parts = groups.filter(g => g.article === group.article);
+          if (tech === 'peinture' && parts.length > 1 && expected != null) {
+            const total = parts.reduce((s, g) => s + (groupPrice(g, tech) || 0), 0);
+            L.match.parts = parts.map(g => ({ part: g.part, price: groupPrice(g, tech) }));
+            accepted.push(total); expected = total;
+            if (conf === 'ok') conf = 'check';
+          }
+        }
+        sure = conf === 'ok' || conf === 'manual';
+        // Même prestation que la ligne au-dessus (suite de la description) : probablement déjà comptée
+        if (!prixGiven && prev && prev.kind === 'presta' && prev.match.parent === parent && prev.match.tech === tech && o.group == null) {
+          L.dup = true; expected = null;
+        }
+        // Code FTBE de l'objet dans la couleur demandée (pas pour la pose de stickers)
+        if (group && tech && tech !== 'pose' && !L.dup) {
+          const ce = colorEntry(ln.text, group);
+          const others = (L.match.parts || []).filter(x => x.part !== group.part)
+            .map(x => { const g2 = groups.find(g => g.article === group.article && g.part === x.part); const c2 = g2 && colorEntry(ln.text, g2).entry; return c2 ? `${x.part} ${c2.code}` : null; })
+            .filter(Boolean);
+          if (codeGiven) {
+            if (ce.entry && sure && parseInt(ln.code, 10) !== ce.entry.code) Object.assign(L.code, { flag: 'bad', note: 'codeExpected', expected: ce.entry.code });
+          } else if (ce.entry) L.code = { value: ce.entry.code, src: 'auto', flag: sure && !others.length ? null : 'check', note: others.length ? 'otherParts' : null, others };
+          else {
+            if (!choiceCache.has(group.id)) choiceCache.set(group.id, colorChoices(group, products));
+            const choices = choiceCache.get(group.id);
+            // Couleur absente de la grille mais présente dans le catalogue (une seule version) : on la prend
+            const want = ce.note === 'colorMissing' ? normColor(fold(ce.color)) : null;
+            const fb = want ? choices.filter(x => x.src === 'cat' && x.colors.includes(want)) : [];
+            if (fb.length === 1) L.code = { value: fb[0].code, src: 'auto', flag: 'check', note: 'fromCatalogue', label: fb[0].label, choices };
+            else L.code = { value: null, src: 'empty', flag: ce.note === 'colorNone' ? 'check' : 'missing', note: ce.note, color: ce.color, choices };
+          }
+        }
+        prev = L;
+      }
+
+      // Prix
+      if (prixGiven) {
+        if (sure && accepted.length && !nums(ln.prix).every(v => accepted.some(a => close(a, v))))
+          Object.assign(L.prix, { flag: 'bad', note: 'priceDiff', expected: accepted[accepted.length - 1] });
+      } else if (expected != null) L.prix = { value: expected, src: 'auto', flag: sure ? null : 'check' };
+      else L.prix = { value: null, src: 'empty', flag: 'check', note: L.dup ? 'dup' : null };
+
+      // Saisies manuelles dans l'outil
+      if (o.code != null) L.code = { value: o.code, src: 'manual', choices: L.code.choices };
+      if (o.prix != null) L.prix = { value: o.prix, src: 'manual' };
+      out.push(L);
+    }
+  }
+  return out;
+}
+
+// Chaque photo va au tableau le plus proche (elles sont à côté, un peu au-dessus de l'en-tête)
+function attachImages(tables, imgs) {
+  for (const tb of tables) tb.images = [];
+  for (const im of imgs) {
+    let best = null, bestD = Infinity;
+    for (const tb of tables) {
+      const start = tb.row - 6, end = (tb.lines.length ? tb.lines[tb.lines.length - 1].row : tb.row) + 2;
+      const d = im.row < start ? start - im.row : im.row > end ? im.row - end : 0;
+      if (d < bestD) { best = tb; bestD = d; }
+    }
+    if (best && bestD <= 15) best.images.push(im);
+  }
+  for (const tb of tables) tb.images.sort((a, b) => a.row - b.row || a.col - b.col);
+}
+
+// Fichier Excel complété : seules les colonnes Code et Prix changent
+const FILL = { check: 'FFFFE066', bad: 'FFFFB3C7', missing: 'FFFFB066' };
+async function exportMateriel(buf, lines) {
+  const x = await Xlsx.open(buf);
+  for (const L of lines) for (const [k, cell] of [['code', L.code], ['prix', L.prix]]) {
+    const c = L.table.col[k]; if (!c) continue;
+    const write = cell.src === 'auto' || cell.src === 'manual';
+    const v = write ? (typeof cell.value === 'number' ? cell.value : /^-?\d+([.,]\d+)?$/.test(String(cell.value).trim()) ? parseFloat(String(cell.value).replace(',', '.')) : cell.value) : undefined;
+    const color = cell.src === 'manual' ? null : FILL[cell.flag] || null;
+    if (write || color) x.set(L.row, c, v, color);
+  }
+  return x.save();
+}
+/* MATERIEL-END */
 
 /* ===================== LANGUES DE L'INTERFACE =====================
    Seule l'interface est traduite : les données du catalogue restent telles qu'exportées. */
@@ -684,7 +1369,7 @@ const plEn = (n, one, many) => n === 1 ? one : many;
 const I18N = {
   fr: {
     brand: 'Catalogue <span>articles</span>',
-    tabCatalogue: 'Catalogue', tabList: 'Liste',
+    tabCatalogue: 'Catalogue articles', tabList: 'Liste',
     btnColumns: 'Colonnes à copier', btnColumnsTitle: 'Choisir les colonnes copiées', btnLoad: 'Charger les fichiers',
     welcomeTitle: 'Charger le catalogue', welcomeIntro: 'Sélectionne ou glisse ici les exports XML FTBE :',
     welcomeBtn: 'Choisir les fichiers…', welcomeNote: 'Les données restent sur cet ordinateur et sont mémorisées pour la prochaine ouverture.',
@@ -727,10 +1412,43 @@ const I18N = {
     f_libelle: 'Libellé', f_code: 'Code', f_prix: 'Prix HT', f_unite: 'Unité', f_descriptif: 'Descriptif', f_note: 'Note',
     f_famille: 'Catégorie', f_sousFamille: 'Sous-catégorie', f_infoMateriel: 'Info matériel', f_fabAch: 'Fabriqué / Acheté',
     f_jetable: 'Jetable', f_familleGestion: 'Famille (gestion)',
+    tabMat: 'Compléter un Excel', matExport: "Télécharger l'Excel complété",
+    matGrille: 'Grille coloris & stickage', matFile: 'Fichier Excel à compléter', matNoGrille: 'Non chargée', matNoFile: 'Aucun fichier',
+    matGrilleInfo: (n, d) => `${n} lignes · chargée le ${d}`, matFileInfo: (f, nt, nl) => `${f} · ${nt} tableaux, ${nl} lignes`,
+    matLoadBtn: 'Charger…', matChange: 'Changer…',
+    matLegendAuto: 'complété (sûr)', matLegendCheck: 'à vérifier', matLegendBad: 'ne correspond pas',
+    matEmpty: "Glisse ici la <b>grille tarifaire des coloris</b> et le <b>fichier matériel</b> (.xlsx), ou utilise les boutons ci-dessus.<br>Les codes FTBE et prix manquants sont complétés avec le catalogue et la grille ; les valeurs déjà saisies ne sont jamais remplacées.",
+    matNeedGrille: 'Grille des coloris non chargée : les prestations ne peuvent pas être chiffrées.',
+    matStats: (a, c, m, b) => `<b>${a}</b> ${plFr(a, 'case complétée', 'cases complétées')} · <span style="color:#9a6a12">${c} à vérifier</span> · <span style="color:#b8621b">${m} ${plFr(m, 'couleur inexistante', 'couleurs inexistantes')}</span> · <span style="color:#a4402a">${b} ${plFr(b, 'ne correspond', 'ne correspondent')} pas</span>`,
+    matLegendMissing: 'couleur inexistante', matAvail: 'Disponibles :', n_fromCatalogue: l => `Trouvé dans le catalogue : ${l}`,
+    matTable: 'Tableau', matRowRef: r => `ligne ${r}`,
+    thQty: 'Qté', thArticle: 'Article (fichier)', thMatch: 'Correspondance', thCodeFtbe: 'Code FTBE',
+    kindObjet: 'Objet', kindPresta: 'Prestation', kindTitle: 'Cliquer pour changer le type de ligne',
+    techPose: 'Pose de stickers', matChoose: '▾ Choisir', matFor: t => `pour « ${t} »`, matParts: s => `Total ${s}`,
+    n_codeText: "Ce code n'est pas un numéro d'article", n_codeUnknown: 'Code absent du catalogue',
+    n_codeName: l => `Ce code correspond à « ${l} »`, n_priceDiff: v => `Attendu : ${v}`,
+    n_priceHint: 'Le prix saisi ne correspond pas à cet article : association à vérifier',
+    n_dup: 'Même prestation que la ligne au-dessus : sans doute déjà comptée',
+    n_noParent: 'Aucun objet au-dessus auquel rattacher la prestation', n_noTech: 'Type de prestation non reconnu',
+    n_noGroup: 'Objet introuvable dans la grille',
+    n_colorNone: 'Aucune couleur indiquée : code FTBE non trouvé', n_colorAmb: c => `Couleur « ${c} » non reconnue`,
+    n_colorMissing: c => `La couleur « ${c} » n'existe pas pour cet objet`,
+    n_codeExpected: v => `Code attendu d'après la grille : ${v}`, n_otherParts: s => `Code de l'autre partie : ${s}`, n_noPrice: tq => `Pas de prix « ${tq} » dans la grille pour cet objet`,
+    matPickGroup: 'Objet de la grille :', matPickTech: 'Prestation :', matAuto: '(automatique)',
+    matBadFile: f => `« ${f} » n'est pas un fichier Excel lisible.`,
+    matNoTable: f => `Aucun tableau « Qté / Code FTBE / Article / PRIX » trouvé dans « ${f} ».`,
+    matGrilleLoaded: n => `Grille chargée (${n} lignes)`, matFileLoaded: n => `${n} lignes à compléter`, matExported: 'Fichier Excel téléchargé',
+    tabGrille: 'Grille coloris & stickage', grTitle: 'Grille tarifaire changement de coloris et stickage',
+    warnGrille: '⚠ Grille coloris & stickage non chargée : les prestations (peinture, lackfolie, pose de stickers…) ne sont pas chiffrées.',
+    warnGrilleLink: 'Charger la grille…', lvGrilleSrc: 'Grille coloris & stickage', lvCatSrc: 'Catalogue articles',
+    grFilterPh: 'Filtrer : article, coloris, code…', grLoad: 'Charger la grille…',
+    grEmpty: 'Aucune grille chargée.<br>Glisse ici la grille tarifaire des coloris (.xlsx) ou utilise le bouton « Charger la grille… ».',
+    grCount: n => `${n} ${plFr(n, 'ligne', 'lignes')}`, grArticle: 'Article', grPart: 'Partie', grColor: 'Coloris de base',
+    grPose: 'Pose stickers', grStickers: 'Stickers', grNoMatch: 'Aucune ligne ne correspond.',
   },
   en: {
     brand: 'Product <span>catalogue</span>',
-    tabCatalogue: 'Catalogue', tabList: 'List',
+    tabCatalogue: 'Product catalogue', tabList: 'List',
     btnColumns: 'Columns to copy', btnColumnsTitle: 'Choose the copied columns', btnLoad: 'Load files',
     welcomeTitle: 'Load the catalogue', welcomeIntro: 'Select or drop the FTBE XML exports here:',
     welcomeBtn: 'Choose files…', welcomeNote: 'Data stays on this computer and is remembered for next time.',
@@ -773,6 +1491,39 @@ const I18N = {
     f_libelle: 'Name', f_code: 'Code', f_prix: 'Price excl. VAT', f_unite: 'Unit', f_descriptif: 'Description', f_note: 'Note',
     f_famille: 'Category', f_sousFamille: 'Subcategory', f_infoMateriel: 'Equipment info', f_fabAch: 'Made / Purchased',
     f_jetable: 'Disposable', f_familleGestion: 'Family (management)',
+    tabMat: 'Complete an Excel', matExport: 'Download completed Excel',
+    matGrille: 'Colour & sticker grid', matFile: 'Excel file to complete', matNoGrille: 'Not loaded', matNoFile: 'No file',
+    matGrilleInfo: (n, d) => `${n} rows · loaded on ${d}`, matFileInfo: (f, nt, nl) => `${f} · ${nt} tables, ${nl} rows`,
+    matLoadBtn: 'Load…', matChange: 'Change…',
+    matLegendAuto: 'filled (sure)', matLegendCheck: 'to check', matLegendBad: 'does not match',
+    matEmpty: 'Drop the <b>colour price grid</b> and the <b>equipment file</b> (.xlsx) here, or use the buttons above.<br>Missing FTBE codes and prices are filled from the catalogue and the grid; values already entered are never replaced.',
+    matNeedGrille: 'Colour price grid not loaded: services cannot be priced.',
+    matStats: (a, c, m, b) => `<b>${a}</b> ${plEn(a, 'cell filled', 'cells filled')} · <span style="color:#9a6a12">${c} to check</span> · <span style="color:#b8621b">${m} ${plEn(m, 'colour does', 'colours do')} not exist</span> · <span style="color:#a4402a">${b} ${plEn(b, 'does', 'do')} not match</span>`,
+    matLegendMissing: 'colour does not exist', matAvail: 'Available:', n_fromCatalogue: l => `Found in the catalogue: ${l}`,
+    matTable: 'Table', matRowRef: r => `row ${r}`,
+    thQty: 'Qty', thArticle: 'Item (file)', thMatch: 'Match', thCodeFtbe: 'FTBE code',
+    kindObjet: 'Item', kindPresta: 'Service', kindTitle: 'Click to change the row type',
+    techPose: 'Sticker fitting', matChoose: '▾ Choose', matFor: t => `for "${t}"`, matParts: s => `Total ${s}`,
+    n_codeText: 'This code is not an item number', n_codeUnknown: 'Code not in the catalogue',
+    n_codeName: l => `This code is "${l}"`, n_priceDiff: v => `Expected: ${v}`,
+    n_priceHint: 'The price entered does not match this item: check the match',
+    n_dup: 'Same service as the row above: probably already counted',
+    n_noParent: 'No item above to attach the service to', n_noTech: 'Service type not recognised',
+    n_noGroup: 'Item not found in the grid',
+    n_colorNone: 'No colour given: FTBE code not found', n_colorAmb: c => `Colour "${c}" not recognised`,
+    n_colorMissing: c => `Colour "${c}" does not exist for this item`,
+    n_codeExpected: v => `Code expected from the grid: ${v}`, n_otherParts: s => `Code of the other part: ${s}`, n_noPrice: tq => `No "${tq}" price in the grid for this item`,
+    matPickGroup: 'Grid item:', matPickTech: 'Service:', matAuto: '(automatic)',
+    matBadFile: f => `"${f}" is not a readable Excel file.`,
+    matNoTable: f => `No "Qté / Code FTBE / Article / PRIX" table found in "${f}".`,
+    matGrilleLoaded: n => `Grid loaded (${n} rows)`, matFileLoaded: n => `${n} rows to complete`, matExported: 'Excel file downloaded',
+    tabGrille: 'Colour & sticker grid', grTitle: 'Price grid: colour change and stickers',
+    warnGrille: '⚠ Colour & sticker grid not loaded: services (painting, lackfolie, sticker fitting…) are not priced.',
+    warnGrilleLink: 'Load the grid…', lvGrilleSrc: 'Colour & sticker grid', lvCatSrc: 'Product catalogue',
+    grFilterPh: 'Filter: item, colour, code…', grLoad: 'Load the grid…',
+    grEmpty: 'No grid loaded.<br>Drop the colour price grid (.xlsx) here or use the "Load the grid…" button.',
+    grCount: n => `${n} ${plEn(n, 'row', 'rows')}`, grArticle: 'Item', grPart: 'Part', grColor: 'Base colour',
+    grPose: 'Sticker fitting', grStickers: 'Stickers', grNoMatch: 'No row matches.',
   },
 };
 let lang = localStorage.getItem('catalogue-lang') === 'en' ? 'en' : 'fr';
@@ -930,7 +1681,8 @@ function search(products, query) {
   let q = qf.split(' ').filter(Boolean);
   const content = q.filter(w => !STOP.has(w));
   if (content.length) q = content;
-  const need = q.length <= 2 ? q.length : Math.ceil(q.length * 0.67);
+  // au-delà de 2 mots, on tolère qu'un tiers des mots ne soit pas trouvé (3 mots -> 2)
+  const need = q.length <= 2 ? q.length : Math.ceil(q.length * 2 / 3 - 1e-9);
   const out = [];
   for (const p of products) {
     let sum = 0, hit = 0;
@@ -1227,7 +1979,7 @@ async function loadFiles(files) {
   const r = await readFiles(files);
   const names = defs => defs.map(d => t('quote', d.label)).join(', ');
   if (r.error === 'missing') { alert(t('loadMissing', names(r.missing))); return; }
-  if (r.error) { alert(t('loadUnknown', names(READERS.flatMap(x => x.files)))); return; }
+  if (r.error) { alert(t('loadUnknown', names(READERS.flatMap(x => x.files).filter(d => !d.hidden)))); return; }
   toast(t('reading'));
   await new Promise(res => setTimeout(res, 30));
   const products = normalizeProducts(r.reader.parse(r.texts));
@@ -1250,7 +2002,9 @@ document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').cl
 document.addEventListener('drop', e => {
   if (!e.dataTransfer || !e.dataTransfer.files.length) return;
   e.preventDefault(); $('drop').classList.remove('over');
-  loadFiles([...e.dataTransfer.files]);
+  const files = [...e.dataTransfer.files], isXlsx = f => /\.xlsx$/i.test(f.name);
+  if (files.some(isXlsx) && DATA) matLoadFiles(files.filter(isXlsx)).then(r => { if (r.mat && view !== 'materiel') showView('materiel'); });
+  if (files.some(f => !isXlsx(f))) loadFiles(files.filter(f => !isXlsx(f)));
 });
 
 /* ===================== INTERACTIONS ===================== */
@@ -1284,7 +2038,7 @@ function moveCursor() {
 document.addEventListener('keydown', e => {
   if (e.key === '/' && view === 'catalogue' && document.activeElement !== $('q') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
     e.preventDefault(); $('q').focus(); $('q').select();
-  } else if (e.key === 'Escape') { closeDrawer(); closeModal(); }
+  } else if (e.key === 'Escape') { closeDrawer(); closeModal(); $('zoom').classList.add('hidden'); }
 });
 
 $('results').addEventListener('click', e => {
@@ -1354,13 +2108,18 @@ function start() {
   buildIndex(DATA.products);
   CODE_MAP = new Map(DATA.products.map(p => [p.codeNum, p]));
   lvCache.clear();
+  if (view === 'materiel') matCompute();
+  // Filtre « Origine » seulement si le catalogue contient l'info (liste détaillée)
+  const hasFab = DATA.products.some(p => p.fabAch);
+  $('fabBlock').classList.toggle('hidden', !hasFab);
+  if (!hasFab && state.fab) { state.fab = ''; $('segFab').querySelectorAll('button').forEach(x => x.classList.toggle('on', !x.dataset.v)); }
   $('welcome').classList.add('hidden');
   renderStatus(); renderCats(); render();
   showView(view);
 }
 
 /* ===================== ONGLETS ===================== */
-let view = localStorage.getItem('catalogue-view') === 'liste' ? 'liste' : 'catalogue';
+let view = ['liste', 'materiel', 'grille'].includes(localStorage.getItem('catalogue-view')) ? localStorage.getItem('catalogue-view') : 'catalogue';
 function showView(v) {
   view = v;
   localStorage.setItem('catalogue-view', v);
@@ -1368,8 +2127,12 @@ function showView(v) {
   if (!DATA) return;
   $('app').classList.toggle('hidden', v !== 'catalogue');
   $('listView').classList.toggle('hidden', v !== 'liste');
+  $('matView').classList.toggle('hidden', v !== 'materiel');
+  $('grilleView').classList.toggle('hidden', v !== 'grille');
   if (v === 'catalogue') $('q').focus();
-  else { lvRefresh(); if (!$('lvText').value) $('lvText').focus(); }
+  else if (v === 'liste') { lvRefresh(); if (!$('lvText').value) $('lvText').focus(); }
+  else if (v === 'materiel') matRefresh();
+  else grRender();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) showView(b.dataset.view); });
 
@@ -1385,6 +2148,42 @@ let listState = (() => {
 })();
 const saveList = () => localStorage.setItem('catalogue-list', JSON.stringify(listState));
 $('lvText').value = listState.text;
+
+/* Correspondances dans la grille : objet + technique -> prix. « whole » : toutes les parties
+   de l'article (base + plateau) quand le texte n'en désigne pas une. */
+function grillePseudo(g, tech, whole, text = '') {
+  const groups = grilleGroups(GRILLE);
+  const parts = whole ? groups.filter(x => x.article === g.article && groupPrice(x, tech) != null) : [g];
+  const ce = tech !== 'pose' && parts.length === 1 ? colorEntry(text, g).entry : null;
+  const label = (parts.length > 1 ? `${g.article} (${parts.map(x => x.part).join(' + ')})` : g.libelle) + ' · ' + techName(tech);
+  return { _gkey: `g:${parts[0].id}:${tech}:${parts.length > 1 ? 1 : 0}`, _grille: g.article, id: -1, codeNum: null,
+    libelle: label, code: ce ? String(ce.code) : '', prix: parts.reduce((s, x) => s + groupPrice(x, tech), 0), unite: '', descriptif: '', note: '',
+    famille: g.entries[0].cat || '', sousFamille: '', infoMateriel: '', fabAch: '', jetable: '', familleGestion: '' };
+}
+function grilleOptions(text) {
+  if (!GRILLE) return { items: [], tech: null, conf: 'none' };
+  const tech = explicitTech(text, GRILLE.techs), q = objectWords(text);
+  if (!q) return { items: [], tech, conf: 'none' };
+  const groups = grilleGroups(GRILLE), qf = fold(q);
+  const techList = tech ? [tech] : GRILLE.techs.map(x => x.id).concat('pose');
+  const items = [];
+  for (const r of (search(groups, q) || []).slice(0, 4)) for (const tq of techList) {
+    if (groupPrice(r.p, tq) == null) continue;
+    const multi = groups.filter(x => x.article === r.p.article && groupPrice(x, tq) != null).length > 1;
+    const it = grillePseudo(r.p, tq, multi && !(r.p.part && qf.split(' ').includes(fold(r.p.part))), text);
+    if (!items.some(i => i.p._gkey === it._gkey)) items.push({ p: it, score: r.score });
+  }
+  return { items, tech, conf: tech && items.length ? lvConfidence(items) : 'none' };
+}
+// Choix mémorisé : code article (nombre) ou prestation de la grille (« g:groupe:technique:toutes-parties »)
+function resolvePick(pick, text) {
+  if (typeof pick === 'number') return CODE_MAP.get(pick) || null;
+  const m = /^g:(\d+):(.+):([01])$/.exec(pick || '');
+  if (!m || !GRILLE) return null;
+  const g = grilleGroups(GRILLE)[+m[1]];
+  return g && groupPrice(g, m[2]) != null ? grillePseudo(g, m[2], m[3] === '1', text) : null;
+}
+const pickKey = p => p._gkey || p.codeNum;
 
 function lvMatches(text) {
   const k = fold(text);
@@ -1406,13 +2205,13 @@ function lvCompute() {
     const t = line.split('\t')[0].trim(); // colonne Excel collée : on prend la première cellule
     if (!t) return { empty: true };
     const key = fold(t);
-    const res = lvMatches(t);
-    const pick = listState.picks[key];
-    let product = null, manual = false;
-    if (pick != null && CODE_MAP.has(pick)) { product = CODE_MAP.get(pick); manual = true; }
-    else if (res.length) product = res[0].p;
-    const conf = !product ? 'none' : manual ? 'manual' : lvConfidence(res);
-    return { text: t, key, res, product, manual, conf };
+    const res = lvMatches(t), g = grilleOptions(t);
+    let product = resolvePick(listState.picks[key], t), manual = !!product, conf;
+    // Prestation nommée (peinture, lackfolie, pose…) trouvée dans la grille : prioritaire sur le catalogue
+    if (!product && g.tech && g.items.length) { product = g.items[0].p; conf = g.conf; }
+    else if (!product && res.length) { product = res[0].p; conf = lvConfidence(res); }
+    conf = !product ? 'none' : manual ? 'manual' : conf;
+    return { text: t, key, res, g, product, manual, conf };
   });
 }
 
@@ -1423,13 +2222,18 @@ function lvAltsHTML(i) {
   const r = lvRows[i];
   const q = lvAltQuery[i];
   const list = q ? (search(DATA.products, q) || []).slice(0, 10) : r.res.slice(0, 8);
-  let html = list.map(({ p }) => `
-    <div class="lv-alt ${r.product && p.id === r.product.id ? 'current' : ''}" data-pick="${p.codeNum}">
+  const g = q ? grilleOptions(q) : r.g, glist = g.items.slice(0, 6);
+  const item = ({ p }) => `
+    <div class="lv-alt ${r.product && pickKey(p) === pickKey(r.product) ? 'current' : ''}" data-pick="${esc(pickKey(p))}">
       <span>${highlight(p.libelle, q || r.text)}<span class="sub">${esc([p.famille, p.sousFamille].filter(Boolean).join(' › '))}</span></span>
       <span class="c">${esc(p.code)}</span>
       <span class="pr">${esc(displayPrice(p.prix))}</span>
-    </div>`).join('');
-  if (!list.length) html = `<div class="lv-meta" style="padding:6px 8px">${t('lvNoResult')}</div>`;
+    </div>`;
+  // Les deux sources, la plus probable en premier
+  const cat = list.length ? (glist.length ? `<div class="lv-alt-h">${t('lvCatSrc')}</div>` : '') + list.map(item).join('') : '';
+  const gr = glist.length ? `<div class="lv-alt-h">${t('lvGrilleSrc')}</div>` + glist.map(item).join('') : '';
+  let html = g.tech ? gr + cat : cat + gr;
+  if (!list.length && !glist.length) html = `<div class="lv-meta" style="padding:6px 8px">${t('lvNoResult')}</div>`;
   if (r.manual) html += `<button class="lv-reset" data-reset="1">${t('lvReset')}</button>`;
   return html;
 }
@@ -1442,9 +2246,10 @@ function lvRowHTML(r, i) {
     <div class="lv-num">${i + 1}</div>
     <div>
       <div class="lv-typed">${esc(t('quote', r.text))}${tag(r.conf) ? `<span class="lv-tag">${tag(r.conf)}</span>` : ''}</div>
-      ${p ? `<div class="lv-prod" data-drawer="${p.id}">
+      ${p ? `<div class="lv-prod" ${p._gkey ? `data-grille="${esc(p._grille)}"` : `data-drawer="${p.id}"`}>
           <div class="lib">${highlight(p.libelle, r.text)}</div>
-          <div class="lv-meta">${esc([p.code, p.unite, [p.famille, p.sousFamille].filter(Boolean).join(' › ')].filter(Boolean).join(' · '))}</div>
+          <div class="lv-meta">${esc(p._gkey ? [t('lvGrilleSrc'), p.famille].filter(Boolean).join(' · ')
+            : [p.code, p.unite, [p.famille, p.sousFamille].filter(Boolean).join(' › ')].filter(Boolean).join(' · '))}</div>
         </div>` : `<div class="lv-none">${t('lvNotFound')}</div>`}
       <button class="lv-toggle" data-toggle="1">${open ? t('lvHide') : p ? t('lvOthers') : t('lvSearch')}</button>
       ${open ? `<div class="lv-alts">
@@ -1513,7 +2318,8 @@ $('lvList').addEventListener('click', e => {
   }
   const alt = e.target.closest('[data-pick]');
   if (alt) {
-    listState.picks[r.key] = +alt.dataset.pick;
+    const v = alt.dataset.pick;
+    listState.picks[r.key] = v.startsWith('g:') ? v : +v;
     lvOpen.delete(i); delete lvAltQuery[i];
     saveList(); lvRefresh(); return;
   }
@@ -1526,6 +2332,8 @@ $('lvList').addEventListener('click', e => {
   if (copy && r.product) { copyProducts([r.product], copy); return; }
   const d = e.target.closest('[data-drawer]');
   if (d) openDrawer(DATA.products[+d.dataset.drawer]);
+  const gd = e.target.closest('[data-grille]');
+  if (gd) { $('grQ').value = gd.dataset.grille; showView('grille'); }
 });
 let lvAltTimer;
 $('lvList').addEventListener('input', e => {
@@ -1538,9 +2346,282 @@ $('lvList').addEventListener('input', e => {
   }, 150);
 });
 
+/* ===================== VUE MATÉRIEL ===================== */
+let GRILLE = null;    // { entries, techs, name, loadedAt } : mémorisée comme le catalogue
+let MAT = null;       // { name, buf, tables } : fichier en cours, non mémorisé
+let matOver = {};     // choix manuels, par ligne de la feuille
+let matLines = [];
+const matOpen = new Set(), matAltQuery = {};
+
+async function matLoadFiles(files) {
+  const loaded = { grille: false, mat: false };
+  for (const f of files) {
+    let x, buf;
+    try { buf = await f.arrayBuffer(); x = await Xlsx.open(buf); }
+    catch (e) { console.warn(e); alert(t('matBadFile', f.name)); continue; }
+    if (isGrilleSheet(x)) {
+      const g = parseGrille(x);
+      if (!g.entries.length) { alert(t('matBadFile', f.name)); continue; }
+      GRILLE = { ...g, name: f.name, loadedAt: Date.now() };
+      withTimeout(Store.set('grille', GRILLE), 10000).catch(() => toast(t('storeFail')));
+      loaded.grille = true;
+      toast(t('matGrilleLoaded', g.entries.length));
+    } else {
+      const tables = parseMateriel(x);
+      if (!tables.length) { alert(t('matNoTable', f.name)); continue; }
+      if (MAT) for (const tb of MAT.tables) for (const im of tb.images || []) URL.revokeObjectURL(im.url);
+      let imgs = [];
+      try { imgs = (await Promise.all((await x.images()).map(imageURL))).filter(Boolean); } catch (e) { console.warn('Photos illisibles', e); }
+      attachImages(tables, imgs);
+      MAT = { name: f.name, buf, tables };
+      loaded.mat = true;
+      matOver = {}; matOpen.clear();
+      toast(t('matFileLoaded', tables.reduce((n, tb) => n + tb.lines.length, 0)));
+    }
+  }
+  matRefresh(); grRender(); renderGrilleWarn(); lvRefresh();
+  return loaded;
+}
+// Photo recadrée comme dans Excel, réduite pour l'affichage
+async function imageURL(im) {
+  try {
+    const bmp = await createImageBitmap(im.blob);
+    const sx = bmp.width * im.crop.l, sy = bmp.height * im.crop.t;
+    const sw = bmp.width * (1 - im.crop.l - im.crop.r), sh = bmp.height * (1 - im.crop.t - im.crop.b);
+    if (sw < 2 || sh < 2) return null;
+    const k = Math.min(1, 1200 / Math.max(sw, sh));
+    const c = document.createElement('canvas');
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+    return { row: im.row, col: im.col, url: URL.createObjectURL(blob) };
+  } catch (e) { return null; }
+}
+$('matInput').addEventListener('change', e => { if (e.target.files.length) matLoadFiles([...e.target.files]); e.target.value = ''; });
+
+const techName = id => !id ? '?' : id === 'pose' ? t('techPose') : ((GRILLE && GRILLE.techs.find(x => x.id === id)) || { label: id }).label;
+const cellText = (v, price) => v == null ? '' : typeof v === 'number' ? (price ? fmtPrice(v, 'comma') : String(v)) : String(v).trim().replace(/\s*\n\s*/g, ' / ');
+
+function matCompute() {
+  matLines = DATA && MAT ? analyseMateriel(MAT.tables, { products: DATA.products, codeMap: CODE_MAP, grille: GRILLE, over: matOver, find: lvMatches }) : [];
+}
+
+function matRenderFiles() {
+  const box = (title, info, ok) => `<div class="mat-file ${ok ? 'ok' : ''}">
+    <div><div class="mat-file-t">${title}</div><div class="mat-file-i">${esc(info)}</div></div>
+    <button class="btn small" data-matload="1">${ok ? t('matChange') : t('matLoadBtn')}</button></div>`;
+  const g = GRILLE ? t('matGrilleInfo', GRILLE.entries.length, new Date(GRILLE.loadedAt).toLocaleDateString(LOC())) : t('matNoGrille');
+  const m = MAT ? t('matFileInfo', MAT.name, MAT.tables.length, MAT.tables.reduce((n, tb) => n + tb.lines.length, 0)) : t('matNoFile');
+  $('matFiles').innerHTML = box(t('matGrille'), g, !!GRILLE) + box(t('matFile'), m, !!MAT) + `<div class="mat-legend">
+    <span><i class="sw auto"></i>${t('matLegendAuto')}</span><span><i class="sw check"></i>${t('matLegendCheck')}</span>
+    <span><i class="sw missing"></i>${t('matLegendMissing')}</span><span><i class="sw bad"></i>${t('matLegendBad')}</span></div>`;
+}
+
+function matNotes(L) {
+  const m = L.match, out = [];
+  const warn = s => out.push(`<div class="mat-note warn">${esc(s)}</div>`), info = s => out.push(`<div class="mat-note">${esc(s)}</div>`);
+  if (m.type === 'product') {
+    if (L.code.note === 'codeName' && m.product) warn(t('n_codeName', m.product.libelle));
+    else if (L.code.note && L.code.src !== 'manual') warn(t('n_' + L.code.note));
+  } else {
+    if (m.parent) info(t('matFor', m.parent.text)); else warn(t('n_noParent'));
+    if (m.parts) info(t('matParts', m.parts.map(p => `${p.part} ${fmtPrice(p.price, 'comma')}`).join(' + ')));
+    if (m.parent && !m.tech) warn(t('n_noTech'));
+    else if (m.parent && GRILLE && !m.group) warn(t('n_noGroup'));
+    else if (m.group && m.tech && groupPrice(m.group, m.tech) == null) warn(t('n_noPrice', techName(m.tech)));
+    if (L.dup && L.prix.src !== 'manual') warn(t('n_dup'));
+    const cn = L.code.src !== 'manual' && L.code.note;
+    if (cn === 'otherParts') info(t('n_otherParts', L.code.others.join(', ')));
+    else if (cn === 'colorAmb' || cn === 'colorMissing') warn(t('n_' + cn, L.code.color));
+    else if (cn === 'codeExpected') warn(t('n_codeExpected', L.code.expected));
+    else if (cn === 'colorNone' && L.match.group) warn(t('n_colorNone'));
+    else if (cn === 'fromCatalogue') info(t('n_fromCatalogue', L.code.label));
+    // Versions disponibles, cliquables : le code choisi va dans la case
+    if ((cn || L.code.src === 'manual') && L.code.choices && L.code.choices.length) out.push(`<div class="mat-choices"><span>${t('matAvail')}</span>${L.code.choices.map(c =>
+      `<button class="mat-chip ${+L.code.value === c.code ? 'on' : ''}" data-code="${c.code}" title="${esc(c.label)}">${esc(c.label)} · ${c.code}</button>`).join('')}</div>`);
+  }
+  if (L.prix.note === 'priceDiff' && L.prix.src !== 'manual') warn(t('n_priceDiff', fmtPrice(L.prix.expected, 'euro')));
+  return out.join('');
+}
+
+function matInput(L, k) {
+  const c = L[k];
+  const cls = c.src === 'manual' ? 'manual' : c.flag || (c.src === 'auto' ? 'auto' : '');
+  return `<input class="mat-in ${cls}" data-field="${k}" value="${esc(cellText(c.value, k === 'prix'))}" placeholder="—" spellcheck="false">`;
+}
+
+function matAltsHTML(L) {
+  const o = matOver[L.row] || {};
+  if (L.kind === 'objet') {
+    const q = matAltQuery[L.row];
+    const list = q ? (search(DATA.products, q) || []).slice(0, 10) : (L.res || []).slice(0, 8);
+    const cur = L.match.product;
+    let html = list.map(({ p }) => `
+      <div class="lv-alt ${cur && p.id === cur.id ? 'current' : ''}" data-pick="${p.codeNum}">
+        <span>${highlight(p.libelle, q || L.text)}<span class="sub">${esc([p.famille, p.sousFamille].filter(Boolean).join(' › '))}</span></span>
+        <span class="c">${esc(p.code)}</span><span class="pr">${esc(displayPrice(p.prix))}</span>
+      </div>`).join('') || `<div class="lv-meta" style="padding:6px 8px">${t('lvNoResult')}</div>`;
+    return `<div class="lv-alts mat-alts"><input type="search" class="mat-altq" placeholder="${t('lvAltPh')}" value="${esc(q || '')}">
+      <div id="matAlts${L.row}">${html}</div>${o.pick != null ? `<button class="lv-reset" data-reset="1">${t('lvReset')}</button>` : ''}</div>`;
+  }
+  const groups = GRILLE ? grilleGroups(GRILLE) : [];
+  const techs = (GRILLE ? GRILLE.techs : []).concat([{ id: 'pose', label: t('techPose') }]);
+  return `<div class="mat-alts">
+    <label>${t('matPickGroup')}<select data-sel="group"><option value="">${t('matAuto')}</option>
+      ${groups.map(g => `<option value="${g.id}" ${o.group === g.id ? 'selected' : ''}>${esc(g.libelle)}</option>`).join('')}</select></label>
+    <label>${t('matPickTech')}<select data-sel="tech"><option value="">${t('matAuto')}</option>
+      ${techs.map(x => `<option value="${esc(x.id)}" ${o.tech === x.id ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>
+  </div>`;
+}
+
+function matRowHTML(L) {
+  const m = L.match, open = matOpen.has(L.row);
+  let desc;
+  if (m.type === 'product') desc = m.product
+    ? `<div class="lib">${highlight(m.product.libelle, L.text)}</div><div class="lv-meta">${esc([m.product.code, displayPrice(m.product.prix), m.product.unite].filter(Boolean).join(' · '))}</div>`
+    : `<div class="lv-none">${t('lvNotFound')}</div>`;
+  else desc = m.group
+    ? `<div class="lib">${esc(m.group.libelle)} · ${esc(techName(m.tech))}</div>`
+    : `<div class="lv-none">${esc(techName(m.tech))}</div>`;
+  const canPick = m.type === 'grille' || L.code.src !== 'user';
+  return `<tr data-row="${L.row}">
+    <td class="c-qte">${esc(cellText(L.qty))}</td>
+    <td><div>${esc(L.text)}</div><button class="mat-kind ${L.kind}" data-kind="1" title="${t('kindTitle')}">${t(L.kind === 'objet' ? 'kindObjet' : 'kindPresta')}</button></td>
+    <td class="c-match">${desc}${matNotes(L)}${canPick ? `<button class="lv-toggle" data-toggle="1">${open ? t('lvHide') : t('matChoose')}</button>` : ''}</td>
+    <td class="c-code">${matInput(L, 'code')}</td>
+    <td class="c-prix">${matInput(L, 'prix')}</td>
+  </tr>${open && canPick ? `<tr class="mat-alts-row" data-row="${L.row}"><td></td><td colspan="4">${matAltsHTML(L)}</td></tr>` : ''}`;
+}
+
+function matRender() {
+  matRenderFiles();
+  const cells = matLines.flatMap(L => [L.code, L.prix]).filter(c => c.src !== 'manual');
+  const nb = f => cells.filter(c => c.flag === f).length;
+  $('matCount').innerHTML = MAT ? t('matStats', cells.filter(c => c.src === 'auto' && !c.flag).length, nb('check'), nb('missing'), nb('bad')) : '';
+  $('matExport').disabled = !MAT;
+  if (!MAT) { $('matBody').innerHTML = `<div class="lv-empty-state">${t('matEmpty')}</div>`; return; }
+  $('matBody').innerHTML = MAT.tables.map(tb => `<section class="mat-table">
+      <h3>${esc(tb.title || t('matTable'))}<span>${t('matRowRef', tb.row)}</span></h3>
+      <div class="mat-wrap">${(tb.images || []).length ? `<div class="mat-imgs">${tb.images.map(im => `<img src="${im.url}" data-zoom="1" alt="">`).join('')}</div>` : ''}
+      <table class="list mat"><thead><tr><th class="c-qte">${t('thQty')}</th><th>${t('thArticle')}</th><th class="c-match">${t('thMatch')}</th>
+        <th class="c-code">${t('thCodeFtbe')}</th><th class="c-prix">${t('thPrice')}</th></tr></thead>
+      <tbody>${matLines.filter(L => L.table === tb).map(matRowHTML).join('')}</tbody></table></div></section>`).join('');
+}
+
+function matRefresh() {
+  if (!DATA) return;
+  const scroll = $('matBody').scrollTop;
+  matCompute(); matRender();
+  $('matBody').scrollTop = scroll;
+}
+
+const matSet = (row, patch) => {
+  const o = { ...(matOver[row] || {}), ...patch };
+  for (const k of Object.keys(o)) if (o[k] == null || o[k] === '') delete o[k];
+  if (Object.keys(o).length) matOver[row] = o; else delete matOver[row];
+  matRefresh();
+};
+$('matFiles').addEventListener('click', e => { if (e.target.closest('[data-matload]')) $('matInput').click(); });
+$('matBody').addEventListener('click', e => {
+  if (e.target.dataset.zoom) { $('zoomImg').src = e.target.src; $('zoom').classList.remove('hidden'); return; }
+  const tr = e.target.closest('tr[data-row]'); if (!tr) return;
+  const row = +tr.dataset.row, L = matLines.find(x => x.row === row); if (!L) return;
+  if (e.target.closest('[data-kind]')) {
+    const kind = L.kind === 'objet' ? 'presta' : 'objet';
+    matOpen.delete(row); matSet(row, { kind: kind === L.auto ? null : kind, pick: null, group: null, tech: null });
+  } else if (e.target.closest('[data-toggle]')) {
+    matOpen.has(row) ? matOpen.delete(row) : matOpen.add(row); matRender();
+  } else if (e.target.closest('[data-pick]')) {
+    matOpen.delete(row); delete matAltQuery[row]; matSet(row, { pick: +e.target.closest('[data-pick]').dataset.pick });
+  } else if (e.target.closest('[data-reset]')) {
+    matOpen.delete(row); delete matAltQuery[row]; matSet(row, { pick: null });
+  } else if (e.target.closest('[data-code]')) {
+    matSet(row, { code: e.target.closest('[data-code]').dataset.code });
+  }
+});
+$('matBody').addEventListener('change', e => {
+  const tr = e.target.closest('tr[data-row]'); if (!tr) return;
+  const row = +tr.dataset.row;
+  if (e.target.dataset.sel === 'group') matSet(row, { group: e.target.value === '' ? null : +e.target.value });
+  else if (e.target.dataset.sel === 'tech') matSet(row, { tech: e.target.value || null });
+  else if (e.target.dataset.field) matSet(row, { [e.target.dataset.field]: e.target.value.trim() || null });
+});
+let matAltTimer;
+$('matBody').addEventListener('input', e => {
+  if (!e.target.classList.contains('mat-altq')) return;
+  const row = +e.target.closest('tr[data-row]').dataset.row;
+  clearTimeout(matAltTimer);
+  matAltTimer = setTimeout(() => {
+    matAltQuery[row] = e.target.value.trim();
+    const L = matLines.find(x => x.row === row);
+    const box = document.createElement('div'); box.innerHTML = matAltsHTML(L);
+    $('matAlts' + row).innerHTML = box.querySelector('#matAlts' + row).innerHTML; // sans perdre le curseur du champ
+  }, 150);
+});
+$('matExport').addEventListener('click', async e => {
+  if (!MAT) return;
+  try {
+    const blob = await exportMateriel(MAT.buf, matLines);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = MAT.name.replace(/\.xlsx$/i, '') + ' COMPLETE.xlsx';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast(t('matExported'));
+  } catch (err) { console.error(err); alert(err.message); }
+});
+
+$('zoom').addEventListener('click', () => $('zoom').classList.add('hidden'));
+
+function renderGrilleWarn() {
+  document.querySelectorAll('[data-warn]').forEach(el => {
+    el.classList.toggle('hidden', !!GRILLE);
+    el.innerHTML = `${esc(t('warnGrille'))}<a data-grilleload="1">${esc(t('warnGrilleLink'))}</a>`;
+  });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-grilleload]')) $('matInput').click(); });
+
+/* ===================== VUE GRILLE DES COLORIS ===================== */
+function grRender() {
+  $('grFile').textContent = GRILLE ? GRILLE.name : '';
+  if (!GRILLE) { $('grCount').textContent = ''; $('grBody').innerHTML = `<div class="lv-empty-state">${t('grEmpty')}</div>`; return; }
+  const words = fold($('grQ').value).split(' ').filter(Boolean);
+  const rows = GRILLE.entries.filter(e => {
+    const f = fold([e.cat, e.article, e.part, e.color, e.code].join(' '));
+    return words.every(w => f.includes(w));
+  });
+  const techs = GRILLE.techs, price = v => v == null ? '' : fmtPrice(v, 'euro');
+  $('grCount').textContent = t('grCount', rows.length);
+  let prev = null;
+  const body = rows.map(e => {
+    const first = !prev || prev.article !== e.article || prev.cat !== e.cat;
+    const firstPart = first || prev.part !== e.part;
+    prev = e;
+    const p = e.code != null ? CODE_MAP.get(e.code) : null;
+    const code = e.code == null ? '' : p ? `<span class="gr-code" data-drawer="${p.id}" title="${esc(p.libelle)}">${e.code}</span>` : esc(e.code);
+    return `<tr class="${first ? 'gr-first' : ''}">
+      <td class="muted">${first ? esc(e.cat || '') : ''}</td>
+      <td>${first ? `<b>${esc(e.article)}</b>` : ''}</td>
+      <td>${firstPart ? esc(e.part) : ''}</td>
+      <td>${esc(e.color)}</td>
+      <td class="num">${code}</td>
+      ${techs.map(tq => `<td class="num">${price(e.prices[tq.id])}</td>`).join('')}
+      <td class="num">${price(e.prices.pose)}</td>
+      <td class="gr-note">${firstPart ? esc(e.stickers) : ''}</td>
+    </tr>`;
+  }).join('');
+  $('grBody').innerHTML = rows.length ? `<table class="list gr"><thead><tr>
+      <th>${t('thCat')}</th><th>${t('grArticle')}</th><th>${t('grPart')}</th><th>${t('grColor')}</th><th class="num">${t('thCodeFtbe')}</th>
+      ${techs.map(tq => `<th class="num">${esc(tq.label)}</th>`).join('')}<th class="num">${t('grPose')}</th><th>${t('grStickers')}</th>
+    </tr></thead><tbody>${body}</tbody></table>` : `<div class="lv-empty-state">${t('grNoMatch')}</div>`;
+}
+$('grQ').addEventListener('input', grRender);
+$('grLoad').addEventListener('click', () => $('matInput').click());
+$('grBody').addEventListener('click', e => { const d = e.target.closest('[data-drawer]'); if (d) openDrawer(DATA.products[+d.dataset.drawer]); });
+
 /* ===================== CHANGEMENT DE LANGUE ===================== */
 function renderWelcomeFiles() {
-  $('welcomeFiles').innerHTML = READERS.flatMap(r => r.files).map(d =>
+  $('welcomeFiles').innerHTML = READERS.flatMap(r => r.files).filter(d => !d.hidden).map(d =>
     `<li><code>${esc(d.label)}</code> (${t(d.required ? 'required' : 'recommended')})</li>`).join('');
 }
 function applyLang() {
@@ -1553,8 +2634,9 @@ function applyLang() {
   $('langSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
   renderWelcomeFiles();
   renderStatus();
+  renderGrilleWarn();
   if (DATA) {
-    renderCats(); renderList(); lvRender();
+    renderCats(); renderList(); lvRender(); matRender(); grRender();
     if (!$('modalBg').classList.contains('hidden')) renderModal();
     if (drawerProduct) openDrawer(drawerProduct);
   }
@@ -1570,6 +2652,8 @@ applyLang();
 (async () => {
   let saved = null;
   try { saved = await withTimeout(Store.get('data'), 4000); } catch (e) {}
+  try { const g = await withTimeout(Store.get('grille'), 4000); if (g && g.entries && !GRILLE) GRILLE = g; } catch (e) {}
+  renderGrilleWarn();
   if (DATA) return; // des fichiers ont été chargés entre-temps
   if (saved && saved.products && saved.products.length) { DATA = saved; start(); }
   else { $('welcome').classList.remove('hidden'); renderStatus(); showView(view); }
